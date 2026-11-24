@@ -1,0 +1,14 @@
+{
+  "name": "chantierlink",
+  "main": ".open-next/sites-worker.mjs",
+  "compatibility_date": "2026-11-24",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "rules": [
+    {"type": "CompiledWasm", "globs": ["**/*.wasm"], "fallthrough": true}
+  ],
+  "r2_buckets": [{"binding": "BUCKET", "bucket_name": "chantierlink"}],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  }
+}
