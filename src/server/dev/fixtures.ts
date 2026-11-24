@@ -1,6 +1,6 @@
 /** Generated sample files for the development simulators (no download, no external asset). */
 import PDFDocument from "pdfkit";
-import { Jimp } from "jimp";
+import { Jimp } from "@/server/adapters/photo";
 
 export async function samplePhoto(label: string): Promise<Buffer> {
   const photo = new Jimp({ width: 600, height: 450, color: 0x9cc9f0ff });

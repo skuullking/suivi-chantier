@@ -1,4 +1,12 @@
-import { Jimp } from "jimp";
+import { createJimp } from "@jimp/core";
+import jpeg from "@jimp/js-jpeg";
+import png from "@jimp/js-png";
+import { methods as blur } from "@jimp/plugin-blur";
+import { methods as cover } from "@jimp/plugin-cover";
+import { methods as crop } from "@jimp/plugin-crop";
+import { methods as resize } from "@jimp/plugin-resize";
+
+export const Jimp = createJimp({ formats: [jpeg, png], plugins: [blur, cover, crop, resize] });
 
 type Photo = Awaited<ReturnType<typeof Jimp.read>>;
 type RelativeRect = { x: number; y: number; w: number; h: number };
