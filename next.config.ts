@@ -12,7 +12,6 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   serverExternalPackages: [
-    "sharp",
     "exifr",
     "web-push",
     "pdfkit",

@@ -3,7 +3,7 @@
  * list of documents, optional signatures. Stored in the site documents. Footer: no legal value claimed.
  */
 import PDFDocument from "pdfkit";
-import sharp from "sharp";
+import { resizePhotoForPdf } from "@/server/adapters/photo";
 import { formatAmount, formatDateTime, formatDay } from "@/lib/format";
 import { DOCUMENT_TYPE_LABELS, STEP_STATUS_LABELS } from "@/lib/labels";
 import { storage } from "@/server/adapters/storage";
@@ -26,11 +26,7 @@ export const HANDOVER_FOOTER = "Document récapitulatif généré par ChantierLi
 async function photoBuffer(key: string): Promise<Buffer | null> {
   try {
     const raw = await storage().get(key);
-    return await sharp(raw, { failOn: "none" })
-      .rotate()
-      .resize(900, 675, { fit: "inside" })
-      .jpeg({ quality: 75 })
-      .toBuffer();
+    return await resizePhotoForPdf(raw);
   } catch {
     return null;
   }

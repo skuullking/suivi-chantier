@@ -5,7 +5,7 @@
  */
 import { randomUUID } from "node:crypto";
 import exifr from "exifr";
-import sharp from "sharp";
+import { buildPhotoPreviews, buildPhotoThumbnail, editPhotoPreviews } from "@/server/adapters/photo";
 import type { Prisma } from "@/generated/prisma/client";
 import type { MediaKind, MediaSource, ValidationStatus } from "@/generated/prisma/enums";
 import { storage } from "@/server/adapters/storage";
@@ -116,18 +116,8 @@ export async function processMedia(mediaId: string) {
       .parse(original, { gps: true, pick: ["DateTimeOriginal", "CreateDate", "latitude", "longitude"] })
       .catch(() => null);
     const base = baseOf(media.storageKey);
-    const image = sharp(original, { failOn: "none" }).rotate();
-    const meta = await image.metadata();
-    const display = await image
-      .clone()
-      .resize(2000, 2000, { fit: "inside", withoutEnlargement: true })
-      .jpeg({ quality: 82, mozjpeg: true })
-      .toBuffer({ resolveWithObject: true });
-    const thumbnail = await sharp(display.data)
-      .resize(480, 360, { fit: "cover" })
-      .jpeg({ quality: 72 })
-      .toBuffer();
-    await storage().put(`${base}/display.jpg`, display.data, "image/jpeg");
+    const { display, thumbnail } = await buildPhotoPreviews(original);
+    await storage().put(`${base}/display.jpg`, display.buffer, "image/jpeg");
     await storage().put(`${base}/thumb.jpg`, thumbnail, "image/jpeg");
     const exifDate = (exif?.DateTimeOriginal ?? exif?.CreateDate) as Date | undefined;
     return await db.media.update({
@@ -135,8 +125,8 @@ export async function processMedia(mediaId: string) {
       data: {
         displayKey: `${base}/display.jpg`,
         thumbnailKey: `${base}/thumb.jpg`,
-        width: display.info.width ?? meta.width ?? null,
-        height: display.info.height ?? meta.height ?? null,
+        width: display.width,
+        height: display.height,
         capturedAt:
           media.capturedAt ??
           (exifDate instanceof Date && !Number.isNaN(exifDate.getTime()) ? exifDate : null),
@@ -376,11 +366,7 @@ export async function editPhoto(
         .delete(media.editedKey)
         .catch(() => {});
     const thumbSource = await storage().get(media.displayKey ?? media.storageKey);
-    const thumb = await sharp(thumbSource, { failOn: "none" })
-      .rotate()
-      .resize(480, 360, { fit: "cover" })
-      .jpeg({ quality: 72 })
-      .toBuffer();
+    const thumb = await buildPhotoThumbnail(thumbSource);
     await storage().put(`${base}/thumb.jpg`, thumb, "image/jpeg");
     return db.media.update({
       where: { id: mediaId },
@@ -393,37 +379,9 @@ export async function editPhoto(
   if (!edit.crop && blurs.length === 0) throw new ValidationError("Aucune modification.");
 
   const source = await storage().get(media.displayKey ?? media.storageKey);
-  const rotated = await sharp(source, { failOn: "none" }).rotate().toBuffer({ resolveWithObject: true });
-  const W = rotated.info.width;
-  const H = rotated.info.height;
-  const px = (r: Rect) => {
-    const left = Math.max(0, Math.round(r.x * W));
-    const top = Math.max(0, Math.round(r.y * H));
-    return {
-      left,
-      top,
-      width: Math.max(1, Math.min(W - left, Math.round(r.w * W))),
-      height: Math.max(1, Math.min(H - top, Math.round(r.h * H))),
-    };
-  };
-  let buffer = rotated.data;
-  if (blurs.length) {
-    const overlays = await Promise.all(
-      blurs.map(async (r) => {
-        const area = px(r);
-        const sigma = Math.max(8, Math.round(Math.min(area.width, area.height) / 6));
-        const input = await sharp(buffer).extract(area).blur(sigma).toBuffer();
-        return { input, left: area.left, top: area.top };
-      }),
-    );
-    buffer = await sharp(buffer).composite(overlays).toBuffer();
-  }
-  let pipeline = sharp(buffer);
-  if (edit.crop) pipeline = pipeline.extract(px(edit.crop));
-  const edited = await pipeline.jpeg({ quality: 85 }).toBuffer({ resolveWithObject: true });
-  const thumb = await sharp(edited.data).resize(480, 360, { fit: "cover" }).jpeg({ quality: 72 }).toBuffer();
-  await storage().put(`${base}/edited.jpg`, edited.data, "image/jpeg");
-  await storage().put(`${base}/thumb.jpg`, thumb, "image/jpeg");
+  const { edited, thumbnail } = await editPhotoPreviews(source, edit.crop ?? null, blurs);
+  await storage().put(`${base}/edited.jpg`, edited, "image/jpeg");
+  await storage().put(`${base}/thumb.jpg`, thumbnail, "image/jpeg");
   return db.media.update({
     where: { id: mediaId },
     data: { editedKey: `${base}/edited.jpg`, thumbnailKey: `${base}/thumb.jpg` },
