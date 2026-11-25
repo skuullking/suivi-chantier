@@ -3,7 +3,7 @@ import { spawnSync } from "node:child_process";
 
 const config = JSON.parse(await readFile("wrangler.jsonc", "utf8"));
 const manifest = JSON.parse(await readFile(".openai/hosting.json", "utf8"));
-if (!manifest.project_id || manifest.r2?.binding !== "BUCKET") {
+if (!manifest.project_id || manifest.r2 !== "BUCKET") {
   throw new Error("Le projet Sites et son stockage R2 doivent être configurés.");
 }
 
