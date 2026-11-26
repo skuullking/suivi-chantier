@@ -48,7 +48,7 @@ export function SyncStatus() {
   const total = uploads.length + actions.length;
   return (
     <section
-      className="grid gap-3 rounded-2xl bg-white p-5 shadow-sm"
+      className="grid gap-3 rounded-2xl bg-white p-5 "
       aria-live="polite"
       data-testid="sync-status"
     >

@@ -323,10 +323,10 @@ function Chip({
       title={a.conflict ? "Conflit : cette personne est déjà prévue sur ce créneau." : undefined}
       style={transform ? { transform: `translate3d(${transform.x}px, ${transform.y}px, 0)` } : undefined}
       className={cn(
-        "w-full cursor-grab touch-none rounded-md border px-1.5 py-1 text-left text-xs leading-tight shadow-xs",
+        "w-full cursor-grab touch-none rounded-md border px-1.5 py-1 text-left text-xs leading-tight ",
         colorFor(a.siteId),
         a.conflict && "ring-2 ring-red-500",
-        isDragging && "relative z-20 cursor-grabbing opacity-80 shadow-lg",
+        isDragging && "relative z-20 cursor-grabbing opacity-80 ",
       )}
       {...attributes}
       {...listeners}

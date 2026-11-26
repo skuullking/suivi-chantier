@@ -212,7 +212,7 @@ export default async function ClientPortalPage({ params }: { params: Promise<{ t
           Fil d&apos;actualité
         </h2>
         {feed.length === 0 ? (
-          <p className="text-ink-600 rounded-2xl bg-white p-5 shadow-sm">
+          <p className="text-ink-600 rounded-2xl bg-white p-5 ">
             Les nouvelles du chantier arriveront ici.
           </p>
         ) : (

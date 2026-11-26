@@ -52,7 +52,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
       </header>
 
       <main className="flex-1">
-        <section className="mx-auto flex max-w-[1240px] flex-wrap items-center gap-12 px-4 pt-10 pb-20 sm:px-8 lg:pt-16">
+        <section className="mx-auto flex max-w-[1240px] flex-wrap items-center gap-10 px-4 pt-12 pb-16 sm:px-8 lg:pt-16">
           <div className="flex min-w-0 flex-[1_1_520px] flex-col gap-6">
             <p className="label-mono bg-signal-400 self-start rounded-lg px-2.5 py-1.5 text-xs">
               Charpentiers · menuisiers · rénovateurs · paysagistes
@@ -65,14 +65,14 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
               sans appeler, et la paperasse se range toute seule.
             </p>
             <div className="flex flex-wrap gap-3">
-              <Button asChild size="lg" className="h-14 border-2 px-6 text-base">
+              <Button asChild size="lg" className="h-14 border px-6 text-base">
                 <Link href="/inscription">Essayer 14 jours gratuitement</Link>
               </Button>
               <Button
                 asChild
                 size="lg"
                 variant="outline"
-                className="border-ink-900 h-14 border-2 px-6 text-base"
+                className="border-ink-900 h-14 border px-6 text-base"
               >
                 <Link href="/connexion">J&apos;ai déjà un compte</Link>
               </Button>

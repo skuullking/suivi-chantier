@@ -12,7 +12,7 @@ export default async function PhotoPage({ searchParams }: { searchParams: Promis
   const targets = await uploadTargets(ctx);
   if (targets.length === 0) {
     return (
-      <div className="rounded-2xl bg-white p-5 shadow-sm">
+      <div className="rounded-2xl bg-white p-5 ">
         <p className="text-lg font-semibold">Aucun chantier pour l&apos;instant.</p>
         <p className="text-ink-600">Demandez au bureau de vous ajouter à l&apos;équipe d&apos;un chantier.</p>
         <Link href="/w" className="text-signal-700 mt-4 inline-block font-semibold underline">

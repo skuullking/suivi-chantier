@@ -76,7 +76,7 @@
   --font-ui: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
   --font-code: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --font-display: var(--font-ui);
-  --background: #f0efea;
+  --background: #f7f7f3;
   --foreground: #121212;
   --card: #ffffff;
   --card-foreground: #121212;
@@ -92,7 +92,7 @@
   --accent: #f0efea;
   --accent-foreground: #121212;
   --destructive: #b42318;
-  --border: #dcdbd3;
+  --border: #deded6;
   --input: #c9c8c0;
   --ring: #121212;
   --chart-1: #121212;
@@ -100,7 +100,7 @@
   --chart-3: #5c5c57;
   --chart-4: #c9c8c0;
   --chart-5: #1e6b37;
-  --radius: 0.75rem;
+  --radius: 0.5rem;
   --sidebar: #121212;
   --sidebar-foreground: #b8b8b0;
   --sidebar-primary: #ffd400;
@@ -178,9 +178,9 @@
   text-transform: uppercase;
 }
 
-/* Yellow/black hazard tape: reserved for delays. */
+/* Yellow delay marker: reserved for delays. */
 @utility hazard {
-  background-image: repeating-linear-gradient(-45deg, #ffd400 0 3px, #121212 3px 6px);
+  background-color: #ffd400;
 }
 
 /* Navigation progress bar (components/app/navigation-feedback.tsx): grows fast, then slows down. */

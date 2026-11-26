@@ -4,7 +4,7 @@ import Link from "next/link";
 
 export default function WorkerError({ reset }: { error: Error; reset: () => void }) {
   return (
-    <div className="grid gap-4 rounded-2xl bg-white p-6 text-center shadow-sm" role="alert">
+    <div className="grid gap-4 rounded-2xl bg-white p-6 text-center " role="alert">
       <p className="text-lg font-semibold">Oups, quelque chose n&apos;a pas marché.</p>
       <p className="text-ink-600">
         Vérifiez votre réseau puis réessayez. Vos photos en attente ne sont pas perdues.
