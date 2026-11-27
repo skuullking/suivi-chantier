@@ -83,7 +83,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
           <div
             aria-label="Exemple d'échange WhatsApp avec ChantierLink"
             role="img"
-            className="bg-ink-900 flex w-full max-w-[460px] flex-[1_1_360px] flex-col gap-3.5 rounded-3xl p-6 text-white"
+            className="bg-ink-900 flex w-full max-w-[460px] flex-[1_1_360px] flex-col gap-3.5 rounded-3xl p-6 text-white shadow-(--relief-ink)"
           >
             <span className="label-mono text-ink-400">WhatsApp · Jean, ouvrier</span>
             <div className="bg-ink-800 ml-auto flex w-[78%] flex-col gap-2 rounded-2xl rounded-br-sm p-2">
@@ -135,7 +135,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
                 className={
                   p.id === "TEAM"
                     ? "bg-signal-400 border-ink-900 label-mono rounded-[10px] border px-3.5 py-2.5 text-[13px]"
-                    : "border-ink-900 label-mono rounded-[10px] border px-3.5 py-2.5 text-[13px]"
+                    : "bg-card border-ink-300 label-mono rounded-[10px] border px-3.5 py-2.5 text-[13px] shadow-(--relief-card)"
                 }
               >
                 {p.name} {p.priceEurosPerMonth} €
