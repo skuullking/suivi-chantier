@@ -77,7 +77,7 @@ function trackChanges(engine) {
   for (const method of ["query", "exec"]) {
     watch(engine, method, () => {
       const state = storage.getStore();
-      if (state?.engine === engine) state.changed = true;
+      if (state?.ready && state.engine === engine) state.changed = true;
     });
   }
 
@@ -96,35 +96,43 @@ function trackChanges(engine) {
       }
     }, ...args);
     const state = storage.getStore();
-    if (changed && state?.engine === engine) state.changed = true;
+    if (changed && state?.ready && state.engine === engine) state.changed = true;
     return result;
   };
 }
 
-async function openDatabase(state, assets, request) {
-  const { bucket } = state;
-  const deadline = Date.now() + 30_000;
-  state.inLane = await enterDatabaseLane(deadline, request.signal);
-  if (state.inLane) state.lease = await acquireLease(bucket, deadline, request.signal);
+async function ensureLease(state, deadline, signal) {
+  state.lease ??= await acquireLease(state.bucket, deadline, signal);
   if (!state.lease) {
     state.busy = true;
     throw new Error("ChantierLink database is busy");
   }
+}
 
-  const cached = idleDatabase;
+async function loadDatabase(state, assets, request, deadline) {
+  const { bucket } = state;
+  let cached = idleDatabase;
   const snapshot = cached
     ? await bucket.get(snapshotKey, { onlyIf: { etagDoesNotMatch: cached.etag } })
     : await bucket.get(snapshotKey);
+  if (!snapshot && !state.lease) {
+    await ensureLease(state, deadline, request.signal);
+    return loadDatabase(state, assets, request, deadline);
+  }
   idleDatabase = undefined;
 
   if (cached && snapshot?.etag === cached.etag && !("body" in snapshot)) {
     state.engine = cached.engine;
     state.snapshotEtag = cached.etag;
+    if (cached.readOnly !== state.readOnly) {
+      await state.engine.exec(`SET default_transaction_read_only = ${state.readOnly ? "on" : "off"}`);
+    }
     state.ready = true;
     return state.engine;
   }
 
   await cached?.engine.close();
+  cached = undefined;
   const engine = await PGlite.create({
     wasmModule,
     fsBundle: await getCatalog(assets, request),
@@ -134,22 +142,44 @@ async function openDatabase(state, assets, request) {
 
   state.engine = engine;
   state.snapshotEtag = snapshot?.etag;
-  await engine.exec("CREATE TABLE IF NOT EXISTS _sites_migrations (name text PRIMARY KEY)");
-  const { rows } = await engine.query("SELECT name FROM _sites_migrations");
-  const applied = new Set(rows.map(({ name }) => name));
+  const migrationsTable = await engine.query("SELECT to_regclass('_sites_migrations') IS NOT NULL AS exists");
+  const applied = migrationsTable.rows[0].exists
+    ? new Set((await engine.query("SELECT name FROM _sites_migrations")).rows.map(({ name }) => name))
+    : new Set();
   const pending = migrations.filter(({ name }) => !applied.has(name));
+  if (pending.length > 0 && !state.lease) {
+    await engine.close();
+    state.engine = undefined;
+    await ensureLease(state, deadline, request.signal);
+    return loadDatabase(state, assets, request, deadline);
+  }
   if (pending.length > 0) {
     await engine.transaction(async (tx) => {
+      await tx.exec("CREATE TABLE IF NOT EXISTS _sites_migrations (name text PRIMARY KEY)");
       for (const { name, sql } of pending) {
         await tx.exec(sql);
         await tx.query("INSERT INTO _sites_migrations (name) VALUES ($1)", [name]);
       }
     });
     state.changed = true;
+    state.readOnly = false;
   }
+
+  if (state.readOnly) await engine.exec("SET default_transaction_read_only = on");
   trackChanges(engine);
   state.ready = true;
   return engine;
+}
+
+async function openDatabase(state, assets, request) {
+  const deadline = Date.now() + 30_000;
+  state.inLane = await enterDatabaseLane(deadline, request.signal);
+  if (!state.inLane) {
+    state.busy = true;
+    throw new Error("ChantierLink database is busy");
+  }
+  if (!state.readOnly) await ensureLease(state, deadline, request.signal);
+  return loadDatabase(state, assets, request, deadline);
 }
 
 function captureResponse(response) {
@@ -160,49 +190,25 @@ function captureResponse(response) {
   return response.arrayBuffer().then((body) => new Response(body, response));
 }
 
-async function fetchRequest(request, env, ctx) {
-  const path = new URL(request.url).pathname;
-  if (path.startsWith("/_next/static/") || /\.(?:ico|svg|woff2|css|js|webmanifest)$/.test(path)) {
-    return next.fetch(request, env, ctx);
-  }
-
-  const bucket = env.BUCKET;
-  if (!bucket) return new Response("Le stockage du site est indisponible.", { status: 503 });
-
-  const background = [];
+function requestState(request, env, readOnly) {
   const state = {
-    bucket,
+    bucket: env.BUCKET,
+    readOnly,
     database() {
       if (state.finished) throw new Error("ChantierLink request has ended");
       return (state.databasePromise ??= openDatabase(state, env.ASSETS, request));
     },
   };
+  return state;
+}
 
+async function runRequest(state, render) {
+  const { bucket } = state;
   try {
-    const execution = {
-      passThroughOnException: ctx.passThroughOnException.bind(ctx),
-      waitUntil(promise) { background.push(promise); },
-    };
-    const response = await storage.run(state, async () => {
-      const rendered = await captureResponse(await next.fetch(request, env, execution));
-      for (let offset = 0; offset < background.length;) {
-        const pending = background.slice(offset);
-        offset = background.length;
-        await Promise.allSettled(pending);
-      }
-      return rendered;
-    });
-
-    if (state.busy) {
-      return new Response("ChantierLink est occupé. Réessaie dans quelques secondes.", {
-        status: 503,
-        headers: { "Retry-After": "3" },
-      });
-    }
-
+    const result = await storage.run(state, render);
     if (state.changed) {
       const stillHeld = await bucket.head(leaseKey);
-      if (stillHeld?.etag !== state.lease.etag || Number(stillHeld.customMetadata?.expires) <= Date.now()) {
+      if (stillHeld?.etag !== state.lease?.etag || !state.lease || Date.now() >= state.lease.expires) {
         throw new Error("Database lease expired before saving");
       }
       const onlyIf = state.snapshotEtag ? { etagMatches: state.snapshotEtag } : initialLease;
@@ -211,11 +217,11 @@ async function fetchRequest(request, env, ctx) {
       if (!updated) throw new Error("Database snapshot changed before saving");
       state.snapshotEtag = updated.etag;
     }
-    if (state.ready && state.snapshotEtag && Date.now() < state.lease.expires) {
-      idleDatabase = { engine: state.engine, etag: state.snapshotEtag };
+    if (state.ready && state.snapshotEtag && (!state.lease || Date.now() < state.lease.expires)) {
+      idleDatabase = { engine: state.engine, etag: state.snapshotEtag, readOnly: state.readOnly };
       state.engine = undefined;
     }
-    return response;
+    return result;
   } finally {
     state.finished = true;
     try {
@@ -232,6 +238,54 @@ async function fetchRequest(request, env, ctx) {
       }
     }
   }
+}
+
+async function fetchRequest(request, env, ctx) {
+  const path = new URL(request.url).pathname;
+  if (path.startsWith("/_next/static/") || /\.(?:ico|svg|woff2|css|js|webmanifest)$/.test(path)) {
+    return next.fetch(request, env, ctx);
+  }
+
+  if (!env.BUCKET) return new Response("Le stockage du site est indisponible.", { status: 503 });
+
+  // The customer portal (/s) tracks visits and enforces a database rate limit.
+  const readOnly = request.method === "GET" && (
+    /^\/(?:app|w)(?:\/|$)/.test(path) || path === "/api/health" || path === "/api/search"
+  );
+  const state = requestState(request, env, readOnly);
+  const maintenance = [];
+  if (readOnly) state.deferWrite = (callback) => maintenance.push(callback);
+
+  const background = [];
+  const execution = {
+    passThroughOnException: ctx.passThroughOnException.bind(ctx),
+    waitUntil(promise) { background.push(promise); },
+  };
+
+  try {
+    const response = await runRequest(state, async () => {
+      const rendered = await captureResponse(await next.fetch(request, env, execution));
+      for (let offset = 0; offset < background.length;) {
+        const pending = background.slice(offset);
+        offset = background.length;
+        await Promise.allSettled(pending);
+      }
+      return rendered;
+    });
+    if (maintenance.length) {
+      ctx.waitUntil(runRequest(requestState(request, env, false), async () => {
+        for (const callback of maintenance) await callback();
+      }).catch((error) => console.error("Session maintenance failed", error)));
+    }
+    if (!state.busy) return response;
+  } catch (error) {
+    if (!state.busy) throw error;
+  }
+
+  return new Response("ChantierLink est occupé. Réessaie dans quelques secondes.", {
+    status: 503,
+    headers: { "Retry-After": "3" },
+  });
 }
 
 export default { fetch: fetchRequest };

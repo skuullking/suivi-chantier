@@ -25,6 +25,7 @@ interface SitesBucket {
 interface SitesRequest {
   bucket: SitesBucket;
   database(): Promise<PGlite>;
+  deferWrite?: (callback: () => Promise<unknown>) => void;
   prisma?: PrismaClient;
 }
 
