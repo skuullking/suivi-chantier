@@ -79,6 +79,7 @@ function NavLinks({
         const active = isActive(current, item.href);
         return (
           <Link
+            prefetch={false}
             key={item.href}
             href={item.href}
             onClick={() => {
@@ -121,7 +122,7 @@ function NavLinks({
 
 function Brand({ organizationName }: { organizationName: string }) {
   return (
-    <Link href="/app" className="flex items-center gap-2.5 px-2 text-white">
+    <Link prefetch={false} href="/app" className="flex items-center gap-2.5 px-2 text-white">
       <LogoMark className="size-8" />
       <span className="min-w-0">
         <span className="font-heading block text-[1.15rem] leading-tight font-extrabold tracking-[-0.03em]">
@@ -202,6 +203,7 @@ export function ManagerTabBar({ inboxCount }: { inboxCount: Count }) {
         const active = t.href === activeHref;
         return (
           <Link
+            prefetch={false}
             key={t.href}
             href={t.href}
             onClick={() => onNavigate(t.href)}

@@ -5,7 +5,6 @@
  */
 import { randomUUID } from "node:crypto";
 import exifr from "exifr";
-import { buildPhotoPreviews, buildPhotoThumbnail, editPhotoPreviews } from "@/server/adapters/photo";
 import type { Prisma } from "@/generated/prisma/client";
 import type { MediaKind, MediaSource, ValidationStatus } from "@/generated/prisma/enums";
 import { storage } from "@/server/adapters/storage";
@@ -116,6 +115,7 @@ export async function processMedia(mediaId: string) {
       .parse(original, { gps: true, pick: ["DateTimeOriginal", "CreateDate", "latitude", "longitude"] })
       .catch(() => null);
     const base = baseOf(media.storageKey);
+    const { buildPhotoPreviews } = await import("@/server/adapters/photo");
     const { display, thumbnail } = await buildPhotoPreviews(original);
     await storage().put(`${base}/display.jpg`, display.buffer, "image/jpeg");
     await storage().put(`${base}/thumb.jpg`, thumbnail, "image/jpeg");
@@ -366,6 +366,7 @@ export async function editPhoto(
         .delete(media.editedKey)
         .catch(() => {});
     const thumbSource = await storage().get(media.displayKey ?? media.storageKey);
+    const { buildPhotoThumbnail } = await import("@/server/adapters/photo");
     const thumb = await buildPhotoThumbnail(thumbSource);
     await storage().put(`${base}/thumb.jpg`, thumb, "image/jpeg");
     return db.media.update({
@@ -379,6 +380,7 @@ export async function editPhoto(
   if (!edit.crop && blurs.length === 0) throw new ValidationError("Aucune modification.");
 
   const source = await storage().get(media.displayKey ?? media.storageKey);
+  const { editPhotoPreviews } = await import("@/server/adapters/photo");
   const { edited, thumbnail } = await editPhotoPreviews(source, edit.crop ?? null, blurs);
   await storage().put(`${base}/edited.jpg`, edited, "image/jpeg");
   await storage().put(`${base}/thumb.jpg`, thumbnail, "image/jpeg");

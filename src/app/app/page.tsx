@@ -89,12 +89,12 @@ export default async function DashboardPage() {
         actions={
           <>
             <Button asChild variant="outline">
-              <Link href="/app/clients/nouveau">
+              <Link prefetch={false} href="/app/clients/nouveau">
                 <UserPlus aria-hidden /> Nouveau client
               </Link>
             </Button>
             <Button asChild>
-              <Link href="/app/chantiers/nouveau">
+              <Link prefetch={false} href="/app/chantiers/nouveau">
                 <Plus aria-hidden /> Nouveau chantier
               </Link>
             </Button>
@@ -121,7 +121,7 @@ export default async function DashboardPage() {
             <ul className="grid gap-1 sm:grid-cols-2">
               {onboardingSteps.map((s) => (
                 <li key={s.label}>
-                  <Link href={s.href} className="flex min-h-9 items-center gap-2 text-sm hover:underline">
+                  <Link prefetch={false} href={s.href} className="flex min-h-9 items-center gap-2 text-sm hover:underline">
                     {s.done ? (
                       <CheckCircle2 className="size-4 text-emerald-700" aria-label="Fait" />
                     ) : (
@@ -142,6 +142,7 @@ export default async function DashboardPage() {
       >
         {stats.map((a, i) => (
           <Link
+            prefetch={false}
             key={a.key}
             href={a.href ?? "/app/a-traiter"}
             data-testid={`alert-${a.key}`}
@@ -173,7 +174,7 @@ export default async function DashboardPage() {
             <h2 id="sites-title" className="text-2xl font-extrabold">
               Chantiers en cours
             </h2>
-            <Link href="/app/chantiers" className="text-sm font-semibold hover:underline">
+            <Link prefetch={false} href="/app/chantiers" className="text-sm font-semibold hover:underline">
               Tous les chantiers →
             </Link>
           </div>
@@ -184,13 +185,14 @@ export default async function DashboardPage() {
               description="Créez un chantier à partir d'un modèle d'étapes : c'est prêt en une minute."
               action={
                 <Button asChild>
-                  <Link href="/app/chantiers/nouveau">Créer un chantier</Link>
+                  <Link prefetch={false} href="/app/chantiers/nouveau">Créer un chantier</Link>
                 </Button>
               }
             />
           ) : (
             data.sites.map((s) => (
               <Link
+                prefetch={false}
                 key={s.id}
                 href={`/app/chantiers/${s.id}`}
                 className="border-ink-200 hover:border-ink-900 grid min-w-0 gap-4 rounded-[14px] border bg-white p-5 transition-colors"
@@ -272,7 +274,7 @@ export default async function DashboardPage() {
               </ul>
             )}
             <Button asChild className="h-11 border-0">
-              <Link href="/app/a-traiter">Tout traiter</Link>
+              <Link prefetch={false} href="/app/a-traiter">Tout traiter</Link>
             </Button>
           </section>
 
@@ -288,6 +290,7 @@ export default async function DashboardPage() {
               ) : (
                 data.todayAssignments.map((a) => (
                   <Link
+                    prefetch={false}
                     key={a.id}
                     href={`/app/chantiers/${a.site.id}`}
                     className="flex min-h-10 items-center justify-between gap-2 hover:underline"
@@ -325,6 +328,7 @@ export default async function DashboardPage() {
                   <span className="min-w-0">
                     <strong>{e.actor}</strong> {e.text}
                     <Link
+                      prefetch={false}
                       href={`/app/chantiers/${e.site.id}`}
                       className="text-ink-600 block truncate text-xs hover:underline"
                     >

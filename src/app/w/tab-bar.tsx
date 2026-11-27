@@ -31,6 +31,7 @@ export function WorkerTabBar() {
           return (
             <li key={tab.href}>
               <Link
+                prefetch={false}
                 href={tab.href}
                 onClick={() => onNavigate(tab.href)}
                 aria-current={active ? "page" : undefined}

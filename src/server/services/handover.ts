@@ -2,8 +2,6 @@
  * "Dossier de fin de chantier" (PDF): cover page, steps with dates, approved photos with timestamps grouped by step,
  * list of documents, optional signatures. Stored in the site documents. Footer: no legal value claimed.
  */
-import PDFDocument from "pdfkit";
-import { resizePhotoForPdf } from "@/server/adapters/photo";
 import { formatAmount, formatDateTime, formatDay } from "@/lib/format";
 import { DOCUMENT_TYPE_LABELS, STEP_STATUS_LABELS } from "@/lib/labels";
 import { storage } from "@/server/adapters/storage";
@@ -26,6 +24,7 @@ export const HANDOVER_FOOTER = "Document récapitulatif généré par ChantierLi
 async function photoBuffer(key: string): Promise<Buffer | null> {
   try {
     const raw = await storage().get(key);
+    const { resizePhotoForPdf } = await import("@/server/adapters/photo");
     return await resizePhotoForPdf(raw);
   } catch {
     return null;
@@ -47,6 +46,7 @@ export async function buildHandoverPdf(siteId: string, options: { signatures: bo
     },
   });
   const tz = site.organization.timezone;
+  const { default: PDFDocument } = await import("pdfkit");
   const doc = new PDFDocument({
     size: "A4",
     margins: { top: 50, bottom: 60, left: 50, right: 50 },

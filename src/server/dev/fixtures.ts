@@ -1,8 +1,7 @@
 /** Generated sample files for the development simulators (no download, no external asset). */
-import PDFDocument from "pdfkit";
-import { Jimp } from "@/server/adapters/photo";
 
 export async function samplePhoto(label: string): Promise<Buffer> {
+  const { Jimp } = await import("@/server/adapters/photo");
   const photo = new Jimp({ width: 600, height: 450, color: 0x9cc9f0ff });
   const roof = label.length % 2 === 0 ? 0xb9773aff : 0x8e5834ff;
   photo.scan((x, y) => {
@@ -37,7 +36,8 @@ export function sampleVoice(seconds = 1): Buffer {
   return buffer;
 }
 
-export function samplePdf(title: string, lines: string[]): Promise<Buffer> {
+export async function samplePdf(title: string, lines: string[]): Promise<Buffer> {
+  const { default: PDFDocument } = await import("pdfkit");
   return new Promise((resolve, reject) => {
     const doc = new PDFDocument({ size: "A4", margin: 50 });
     const chunks: Buffer[] = [];

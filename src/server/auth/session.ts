@@ -108,8 +108,8 @@ export async function resolveSession(token: string): Promise<ResolvedSession | n
   }
   if (row.expiresAt.getTime() - now < RENEW_THRESHOLD_MS) {
     row.expiresAt = new Date(now + SESSION_TTL_MS);
-    // Not awaited: renewal must not slow down the page.
-    void db.session.update({ where: { id }, data: { expiresAt: row.expiresAt } }).catch(() => {});
+    // Complete the renewal before the hosted request releases its database.
+    await db.session.update({ where: { id }, data: { expiresAt: row.expiresAt } }).catch(() => {});
   }
   return row;
 }

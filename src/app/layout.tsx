@@ -13,6 +13,7 @@ const code = JetBrains_Mono({
   subsets: ["latin"],
   weight: ["500", "700"],
   variable: "--font-code",
+  preload: false,
   display: "swap",
 });
 

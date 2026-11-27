@@ -34,6 +34,7 @@ export default async function WorkerTodayPage() {
                 {teamSites.map((s) => (
                   <li key={s.id}>
                     <Link
+                      prefetch={false}
                       href={`/w/chantier/${s.id}`}
                       className="flex min-h-14 items-center justify-between rounded-xl border px-4 font-medium"
                     >
@@ -65,6 +66,7 @@ export default async function WorkerTodayPage() {
                   {SLOT_LABELS[s.slot]}
                 </p>
                 <Link
+                  prefetch={false}
                   href={`/w/chantier/${s.site.id}`}
                   className="font-heading mt-1 block text-2xl leading-tight font-extrabold tracking-tight"
                 >
