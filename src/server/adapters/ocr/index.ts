@@ -6,7 +6,6 @@
 import { mkdir } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { extractText } from "unpdf";
 import { storage } from "@/server/adapters/storage";
 import { sha256Hex } from "@/server/auth/tokens";
 import { env } from "@/server/env";
@@ -65,6 +64,7 @@ export function setOcrProvider(p: OcrProvider | null) {
 export async function documentText(input: OcrInput): Promise<string> {
   try {
     if (input.mimeType === "application/pdf") {
+      const { extractText } = await import("unpdf");
       const { text } = await extractText(new Uint8Array(input.bytes), { mergePages: true });
       if (text.trim().length > 20) return text;
       // Scan without text layer: the simulator / mock may still know its text.

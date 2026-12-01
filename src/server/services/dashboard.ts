@@ -65,7 +65,7 @@ export async function dashboardData(ctx: ServiceContext) {
       id: e.id,
       createdAt: e.createdAt,
       site: e.site,
-      actor: e.actorId ? (names.get(e.actorId) ?? "Quelqu'un") : "ChantierLink",
+      actor: e.type === "portal.remark" ? "Client" : e.actorId ? (names.get(e.actorId) ?? "Quelqu'un") : "ChantierLink",
       text: describeEvent(e.type, e.payload),
     })),
     todayAssignments,

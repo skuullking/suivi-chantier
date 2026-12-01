@@ -52,7 +52,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
       </header>
 
       <main className="flex-1">
-        <section className="mx-auto flex max-w-[1240px] flex-wrap items-center gap-12 px-4 pt-10 pb-20 sm:px-8 lg:pt-16">
+        <section className="mx-auto flex max-w-[1240px] flex-wrap items-center gap-10 px-4 pt-12 pb-16 sm:px-8 lg:pt-16">
           <div className="flex min-w-0 flex-[1_1_520px] flex-col gap-6">
             <p className="label-mono bg-signal-400 self-start rounded-lg px-2.5 py-1.5 text-xs">
               Charpentiers · menuisiers · rénovateurs · paysagistes
@@ -65,14 +65,14 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
               sans appeler, et la paperasse se range toute seule.
             </p>
             <div className="flex flex-wrap gap-3">
-              <Button asChild size="lg" className="h-14 border-2 px-6 text-base">
+              <Button asChild size="lg" className="h-14 border px-6 text-base">
                 <Link href="/inscription">Essayer 14 jours gratuitement</Link>
               </Button>
               <Button
                 asChild
                 size="lg"
                 variant="outline"
-                className="border-ink-900 h-14 border-2 px-6 text-base"
+                className="border-ink-900 h-14 border px-6 text-base"
               >
                 <Link href="/connexion">J&apos;ai déjà un compte</Link>
               </Button>
@@ -83,7 +83,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
           <div
             aria-label="Exemple d'échange WhatsApp avec ChantierLink"
             role="img"
-            className="bg-ink-900 flex w-full max-w-[460px] flex-[1_1_360px] flex-col gap-3.5 rounded-3xl p-6 text-white"
+            className="bg-ink-900 flex w-full max-w-[460px] flex-[1_1_360px] flex-col gap-3.5 rounded-3xl p-6 text-white shadow-(--relief-ink)"
           >
             <span className="label-mono text-ink-400">WhatsApp · Jean, ouvrier</span>
             <div className="bg-ink-800 ml-auto flex w-[78%] flex-col gap-2 rounded-2xl rounded-br-sm p-2">
@@ -135,7 +135,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
                 className={
                   p.id === "TEAM"
                     ? "bg-signal-400 border-ink-900 label-mono rounded-[10px] border px-3.5 py-2.5 text-[13px]"
-                    : "border-ink-900 label-mono rounded-[10px] border px-3.5 py-2.5 text-[13px]"
+                    : "bg-card border-ink-300 label-mono rounded-[10px] border px-3.5 py-2.5 text-[13px] shadow-(--relief-card)"
                 }
               >
                 {p.name} {p.priceEurosPerMonth} €

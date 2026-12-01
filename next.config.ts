@@ -12,8 +12,6 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   serverExternalPackages: [
-    "@node-rs/argon2",
-    "sharp",
     "exifr",
     "web-push",
     "pdfkit",

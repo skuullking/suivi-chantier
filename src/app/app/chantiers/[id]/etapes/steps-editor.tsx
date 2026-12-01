@@ -150,7 +150,7 @@ function SortableStep({
       className={cn(
         "flex flex-col gap-3 rounded-xl border p-3 sm:flex-row sm:items-center",
         STATUS_STYLES[status],
-        isDragging && "relative z-10 shadow-lg",
+        isDragging && "relative z-10 ",
       )}
     >
       <div className="flex min-w-0 flex-1 items-center gap-2">

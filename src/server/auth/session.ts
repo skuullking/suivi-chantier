@@ -1,4 +1,5 @@
 import { db } from "@/server/db";
+import { sitesRequest } from "@/server/sites-runtime";
 import { generateToken, hashToken } from "./tokens";
 
 export const SESSION_COOKIE = "cl_session";
@@ -102,14 +103,27 @@ export async function resolveSession(token: string): Promise<ResolvedSession | n
   const row = rows[0];
   if (!row) return null;
   const now = Date.now();
-  if (row.expiresAt.getTime() <= now) {
-    await db.session.delete({ where: { id } }).catch(() => {});
+  const expiresAt = row.expiresAt;
+  if (expiresAt.getTime() <= now) {
+    await maintainSession(() =>
+      db.session.deleteMany({ where: { id, expiresAt: { lte: new Date(now) } } }),
+    );
     return null;
   }
-  if (row.expiresAt.getTime() - now < RENEW_THRESHOLD_MS) {
+  if (expiresAt.getTime() - now < RENEW_THRESHOLD_MS) {
     row.expiresAt = new Date(now + SESSION_TTL_MS);
-    // Not awaited: renewal must not slow down the page.
-    void db.session.update({ where: { id }, data: { expiresAt: row.expiresAt } }).catch(() => {});
+    await maintainSession(() =>
+      db.session.updateMany({ where: { id, expiresAt }, data: { expiresAt: row.expiresAt } }),
+    );
   }
   return row;
+}
+
+async function maintainSession(update: () => Promise<unknown>) {
+  const defer = sitesRequest()?.deferWrite;
+  if (defer) {
+    defer(update);
+    return;
+  }
+  await update().catch(() => {});
 }

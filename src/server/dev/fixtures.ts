@@ -1,16 +1,16 @@
 /** Generated sample files for the development simulators (no download, no external asset). */
-import PDFDocument from "pdfkit";
-import sharp from "sharp";
 
 export async function samplePhoto(label: string): Promise<Buffer> {
-  const safe = label.replace(/[<>&]/g, "").slice(0, 60);
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900">
-    <rect width="1200" height="900" fill="#9cc9f0"/><rect y="640" width="1200" height="260" fill="#8a6d4b"/>
-    <rect x="260" y="420" width="680" height="220" fill="#e9e1d4"/>
-    <path d="M240 430 L600 200 L960 430 Z" fill="none" stroke="#b9773a" stroke-width="18"/>
-    <rect x="0" y="800" width="1200" height="100" fill="#000" opacity="0.45"/>
-    <text x="30" y="865" font-family="Arial, sans-serif" font-size="42" fill="#fff">${safe}</text></svg>`;
-  return sharp(Buffer.from(svg)).jpeg({ quality: 80 }).toBuffer();
+  const { Jimp } = await import("@/server/adapters/photo");
+  const photo = new Jimp({ width: 600, height: 450, color: 0x9cc9f0ff });
+  const roof = label.length % 2 === 0 ? 0xb9773aff : 0x8e5834ff;
+  photo.scan((x, y) => {
+    const height = (x > 120 && x < 480) ? 105 + Math.abs(x - 300) * 0.65 : 222;
+    if (y >= 320) photo.setPixelColor(0x8a6d4bff, x, y);
+    else if (y >= 218 && x >= 130 && x <= 470) photo.setPixelColor(0xe9e1d4ff, x, y);
+    if (x >= 120 && x <= 480 && y >= height && y < height + 10) photo.setPixelColor(roof, x, y);
+  });
+  return photo.getBuffer("image/jpeg", { quality: 80 });
 }
 
 /** One second of silence (valid WAV) to simulate a voice note. */
@@ -36,7 +36,8 @@ export function sampleVoice(seconds = 1): Buffer {
   return buffer;
 }
 
-export function samplePdf(title: string, lines: string[]): Promise<Buffer> {
+export async function samplePdf(title: string, lines: string[]): Promise<Buffer> {
+  const { default: PDFDocument } = await import("pdfkit");
   return new Promise((resolve, reject) => {
     const doc = new PDFDocument({ size: "A4", margin: 50 });
     const chunks: Buffer[] = [];

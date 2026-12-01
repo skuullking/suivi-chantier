@@ -16,7 +16,7 @@ import { LateBadge, ProgressBar, SiteStatusBadge, StepRibbon } from "@/component
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { today } from "@/lib/dates";
-import { formatDayLong, formatRelative } from "@/lib/format";
+import { formatDay, formatDayLong, formatRelative } from "@/lib/format";
 import { SLOT_LABELS } from "@/lib/labels";
 import { cn } from "@/lib/utils";
 import { requireManager } from "@/server/auth/context";
@@ -47,6 +47,8 @@ export default async function DashboardPage() {
 
   const toHandle = alerts.pendingPhotos + alerts.openInbox + alerts.draftSummaries;
   const stats = [
+    { key: "active", count: data.sites.length, label: "Chantiers actifs", detail: "Planifiés, en cours ou en pause", href: "/app/chantiers" },
+    { key: "planning", count: data.todayAssignments.length, label: "Affectations du jour", detail: "Planning de l’équipe", href: "/app/planning" },
     {
       key: "late",
       count: alerts.lateSites.length,
@@ -73,8 +75,9 @@ export default async function DashboardPage() {
   return (
     <>
       <PageHeader
+        className="glass-heading p-5 sm:p-7"
         eyebrow={formatDayLong(today(ctx.organizationTimeZone))}
-        title={`Bonjour ${ctx.user.name.split(" ")[0]}`}
+        title="Pilotage des chantiers"
         description={
           <span className="font-heading text-ink-900 text-lg font-bold sm:text-xl">
             {alerts.lateSites.length
@@ -89,12 +92,12 @@ export default async function DashboardPage() {
         actions={
           <>
             <Button asChild variant="outline">
-              <Link href="/app/clients/nouveau">
+              <Link prefetch={false} href="/app/clients/nouveau">
                 <UserPlus aria-hidden /> Nouveau client
               </Link>
             </Button>
             <Button asChild>
-              <Link href="/app/chantiers/nouveau">
+              <Link prefetch={false} href="/app/chantiers/nouveau">
                 <Plus aria-hidden /> Nouveau chantier
               </Link>
             </Button>
@@ -121,7 +124,7 @@ export default async function DashboardPage() {
             <ul className="grid gap-1 sm:grid-cols-2">
               {onboardingSteps.map((s) => (
                 <li key={s.label}>
-                  <Link href={s.href} className="flex min-h-9 items-center gap-2 text-sm hover:underline">
+                  <Link prefetch={false} href={s.href} className="flex min-h-9 items-center gap-2 text-sm hover:underline">
                     {s.done ? (
                       <CheckCircle2 className="size-4 text-emerald-700" aria-label="Fait" />
                     ) : (
@@ -138,19 +141,16 @@ export default async function DashboardPage() {
 
       <section
         aria-label="Chiffres clés"
-        className="border-ink-200 mb-8 grid grid-cols-2 overflow-hidden rounded-[14px] border bg-white lg:grid-cols-4"
+        className="mb-8 grid grid-cols-2 gap-3 md:grid-cols-3 2xl:grid-cols-6"
       >
-        {stats.map((a, i) => (
+        {stats.map((a) => (
           <Link
+            prefetch={false}
             key={a.key}
             href={a.href ?? "/app/a-traiter"}
             data-testid={`alert-${a.key}`}
             className={cn(
-              "border-ink-200 hover:bg-ink-50 flex min-w-0 flex-col gap-1.5 p-5 transition-colors",
-              i % 2 === 0 && "border-r",
-              i < 2 && "border-b lg:border-b-0",
-              i === 1 && "lg:border-r",
-              i === 2 && "lg:border-r",
+              "glass-panel flex min-w-0 flex-col gap-1.5 rounded-2xl p-4 transition-colors",
             )}
           >
             <span className={cn("label-mono", a.danger ? "text-red-700" : "text-ink-600")}>{a.label}</span>
@@ -173,7 +173,7 @@ export default async function DashboardPage() {
             <h2 id="sites-title" className="text-2xl font-extrabold">
               Chantiers en cours
             </h2>
-            <Link href="/app/chantiers" className="text-sm font-semibold hover:underline">
+            <Link prefetch={false} href="/app/chantiers" className="text-sm font-semibold hover:underline">
               Tous les chantiers →
             </Link>
           </div>
@@ -184,16 +184,17 @@ export default async function DashboardPage() {
               description="Créez un chantier à partir d'un modèle d'étapes : c'est prêt en une minute."
               action={
                 <Button asChild>
-                  <Link href="/app/chantiers/nouveau">Créer un chantier</Link>
+                  <Link prefetch={false} href="/app/chantiers/nouveau">Créer un chantier</Link>
                 </Button>
               }
             />
           ) : (
             data.sites.map((s) => (
               <Link
+                prefetch={false}
                 key={s.id}
                 href={`/app/chantiers/${s.id}`}
-                className="border-ink-200 hover:border-ink-900 grid min-w-0 gap-4 rounded-[14px] border bg-white p-5 transition-colors"
+                className="glass-panel grid min-w-0 gap-4 rounded-2xl p-5 transition-colors"
                 data-testid="dashboard-site"
               >
                 <div className="flex flex-wrap items-start justify-between gap-3">
@@ -229,6 +230,11 @@ export default async function DashboardPage() {
                     </span>
                   ) : null}
                 </div>
+                <p className="border-t pt-3 text-sm text-ink-600">
+                  {s.steps.filter((step) => step.status === "DONE").length}/{s.steps.length} étapes terminées
+                  {" · "}
+                  {s.plannedEnd ? `Fin prévue le ${formatDay(s.plannedEnd)}` : "Fin à planifier"}
+                </p>
               </Link>
             ))
           )}
@@ -236,7 +242,7 @@ export default async function DashboardPage() {
 
         <div className="grid content-start gap-5">
           <section
-            className="bg-ink-900 grid gap-3 rounded-[14px] p-5 text-white"
+            className="glass-dark grid gap-3 rounded-2xl p-5 text-white"
             aria-labelledby="todo-title"
           >
             <div className="flex items-center justify-between">
@@ -272,7 +278,7 @@ export default async function DashboardPage() {
               </ul>
             )}
             <Button asChild className="h-11 border-0">
-              <Link href="/app/a-traiter">Tout traiter</Link>
+              <Link prefetch={false} href="/app/a-traiter">Tout traiter</Link>
             </Button>
           </section>
 
@@ -288,6 +294,7 @@ export default async function DashboardPage() {
               ) : (
                 data.todayAssignments.map((a) => (
                   <Link
+                    prefetch={false}
                     key={a.id}
                     href={`/app/chantiers/${a.site.id}`}
                     className="flex min-h-10 items-center justify-between gap-2 hover:underline"
@@ -309,7 +316,7 @@ export default async function DashboardPage() {
             </CardContent>
           </Card>
 
-          <section aria-labelledby="activity-title" className="px-1">
+          <section aria-labelledby="activity-title" className="rounded-2xl border bg-white p-4">
             <h2 id="activity-title" className="label-mono text-ink-600 mb-2">
               Fil d&apos;activité
             </h2>
@@ -325,6 +332,7 @@ export default async function DashboardPage() {
                   <span className="min-w-0">
                     <strong>{e.actor}</strong> {e.text}
                     <Link
+                      prefetch={false}
                       href={`/app/chantiers/${e.site.id}`}
                       className="text-ink-600 block truncate text-xs hover:underline"
                     >

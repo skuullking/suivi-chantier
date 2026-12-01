@@ -20,7 +20,7 @@ export function WorkerTabBar() {
   return (
     <nav
       aria-label="Navigation terrain"
-      className="bg-ink-900 fixed inset-x-0 bottom-0 z-40 px-2 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
+      className="glass-dock fixed inset-x-2 bottom-[max(0.5rem,env(safe-area-inset-bottom))] z-40 mx-auto max-w-lg p-1.5"
     >
       <ul className="mx-auto grid max-w-lg grid-cols-4 gap-1.5">
         {TABS.map((tab) => {
@@ -31,6 +31,7 @@ export function WorkerTabBar() {
           return (
             <li key={tab.href}>
               <Link
+                prefetch={false}
                 href={tab.href}
                 onClick={() => onNavigate(tab.href)}
                 aria-current={active ? "page" : undefined}

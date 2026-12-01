@@ -1,3 +1,5 @@
+import { sitesRequest } from "@/server/sites-runtime";
+import { SitesStorageProvider } from "./sites";
 import { env } from "@/server/env";
 import { LocalStorageProvider } from "./local";
 import { S3StorageProvider } from "./s3";
@@ -7,7 +9,10 @@ export type { StorageProvider, StoredObject } from "./types";
 
 let instance: StorageProvider | undefined;
 
+const sitesStorage = new SitesStorageProvider();
+
 export function storage(): StorageProvider {
+  if (sitesRequest()) return sitesStorage;
   if (!instance) {
     const e = env();
     instance =

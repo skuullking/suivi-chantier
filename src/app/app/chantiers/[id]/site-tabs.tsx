@@ -26,6 +26,7 @@ export function SiteTabs({ siteId, hidden = [] }: { siteId: string; hidden?: str
           return (
             <li key={tab.slug || "resume"}>
               <Link
+                prefetch={false}
                 href={href}
                 onClick={() => onNavigate(href)}
                 aria-current={active ? "page" : undefined}

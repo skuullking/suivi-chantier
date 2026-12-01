@@ -2,8 +2,8 @@ import { Logo } from "@/components/brand/logo";
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="bg-background flex min-h-screen flex-col lg:flex-row">
-      <aside className="bg-ink-900 flex flex-col justify-between text-white lg:sticky lg:top-0 lg:h-screen lg:w-[44%]">
+    <div className="glass-workspace flex min-h-screen flex-col lg:flex-row">
+      <aside className="glass-dark m-3 flex flex-col justify-between overflow-hidden rounded-3xl text-white lg:sticky lg:top-3 lg:h-[calc(100dvh-1.5rem)] lg:w-[44%]">
         <div className="flex flex-col gap-8 px-6 pt-6 pb-8 lg:px-12 lg:pt-12">
           <Logo tone="light" />
           <p

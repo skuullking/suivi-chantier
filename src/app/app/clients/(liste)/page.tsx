@@ -37,12 +37,12 @@ export default async function ClientsPage({
               </a>
             </Button>
             <Button asChild variant="outline">
-              <Link href="/app/clients/import">
+              <Link prefetch={false} href="/app/clients/import">
                 <Upload aria-hidden /> Importer (CSV)
               </Link>
             </Button>
             <Button asChild>
-              <Link href="/app/clients/nouveau">
+              <Link prefetch={false} href="/app/clients/nouveau">
                 <Plus aria-hidden /> Nouveau client
               </Link>
             </Button>
@@ -77,7 +77,7 @@ export default async function ClientsPage({
           Filtrer
         </Button>
         <Button asChild variant="ghost" size="sm" className="ml-auto">
-          <Link href={archived ? "/app/clients" : "/app/clients?archives=1"}>
+          <Link prefetch={false} href={archived ? "/app/clients" : "/app/clients?archives=1"}>
             <Archive aria-hidden /> {archived ? "Clients actifs" : "Voir les archivés"}
           </Link>
         </Button>
@@ -90,7 +90,7 @@ export default async function ClientsPage({
           description="Ajoutez vos clients pour créer leurs chantiers et leur partager l'avancement."
           action={
             <Button asChild>
-              <Link href="/app/clients/nouveau">Ajouter un client</Link>
+              <Link prefetch={false} href="/app/clients/nouveau">Ajouter un client</Link>
             </Button>
           }
         />
@@ -109,7 +109,7 @@ export default async function ClientsPage({
               {clients.map((c) => (
                 <tr key={c.id} className="hover:bg-ink-50" data-testid="client-row">
                   <td className="px-4 py-3">
-                    <Link href={`/app/clients/${c.id}`} className="text-ink-900 font-medium hover:underline">
+                    <Link prefetch={false} href={`/app/clients/${c.id}`} className="text-ink-900 font-medium hover:underline">
                       {c.name}
                     </Link>
                     <p className="text-muted-foreground text-xs">
@@ -127,6 +127,7 @@ export default async function ClientsPage({
                       {c.sites.length === 0 ? <span className="text-muted-foreground">—</span> : null}
                       {c.sites.map((s) => (
                         <Link
+                          prefetch={false}
                           key={s.id}
                           href={`/app/chantiers/${s.id}`}
                           className="flex items-center gap-1 hover:underline"

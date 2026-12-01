@@ -2,7 +2,6 @@ import { CalendarClock, ChevronRight, Info, MapPin } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { mapsUrls } from "@/components/app/maps-links";
-import { ProgressBar } from "@/components/app/status";
 import { formatDayLong } from "@/lib/format";
 import { SLOT_LABELS } from "@/lib/labels";
 import { requireAuth } from "@/server/auth/context";
@@ -17,12 +16,13 @@ export default async function WorkerTodayPage() {
 
   return (
     <div className="grid gap-5">
-      <div>
+      <header className="glass-heading px-5 py-6">
         <p className="label-mono text-ink-600">{formatDayLong(day)}</p>
         <h1 className="mt-1 text-[2.4rem] leading-none font-extrabold">
-          Bonjour {ctx.user.name.split(" ")[0]}
+          Ma journée
         </h1>
-      </div>
+        <p className="mt-2 text-ink-600">Bonjour {ctx.user.name.split(" ")[0]}</p>
+      </header>
 
       {sites.length === 0 ? (
         <section className="border-ink-200 rounded-2xl border bg-white p-5">
@@ -34,6 +34,7 @@ export default async function WorkerTodayPage() {
                 {teamSites.map((s) => (
                   <li key={s.id}>
                     <Link
+                      prefetch={false}
                       href={`/w/chantier/${s.id}`}
                       className="flex min-h-14 items-center justify-between rounded-xl border px-4 font-medium"
                     >
@@ -65,6 +66,7 @@ export default async function WorkerTodayPage() {
                   {SLOT_LABELS[s.slot]}
                 </p>
                 <Link
+                  prefetch={false}
                   href={`/w/chantier/${s.site.id}`}
                   className="font-heading mt-1 block text-2xl leading-tight font-extrabold tracking-tight"
                 >
@@ -81,15 +83,15 @@ export default async function WorkerTodayPage() {
                   href={urls.google}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="bg-ink-900 flex min-h-14 items-center justify-center rounded-xl text-base font-bold text-white"
+                className="glass-primary flex min-h-14 items-center justify-center rounded-xl border text-base font-bold text-ink-900"
                 >
-                  Y aller (Maps)
+                  Itinéraire
                 </a>
                 <a
                   href={urls.waze}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="border-ink-900 flex min-h-14 items-center justify-center rounded-xl border-2 text-base font-bold"
+                className="glass-panel flex min-h-14 items-center justify-center rounded-xl text-base font-bold"
                 >
                   Waze
                 </a>
@@ -98,11 +100,10 @@ export default async function WorkerTodayPage() {
                 <div>
                   <p className="label-mono text-ink-600">Étape en cours</p>
                   <p className="font-heading text-xl font-extrabold">{s.currentStep.title}</p>
-                  <ProgressBar value={s.site.progress} className="mt-1" label="Avancement du chantier" />
                 </div>
               ) : null}
               {s.dayInstructions || s.site.instructions ? (
-                <div className="bg-ink-900 flex gap-2 rounded-xl p-3 text-white">
+                <div className="glass-dark flex gap-2 rounded-xl p-3 text-white">
                   <Info className="text-signal-400 mt-0.5 size-5 shrink-0" aria-hidden />
                   <div className="whitespace-pre-wrap">
                     {s.dayInstructions ? <p className="font-semibold">{s.dayInstructions}</p> : null}

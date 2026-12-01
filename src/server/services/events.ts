@@ -18,6 +18,7 @@ export type SiteEventType =
   | "media.validated"
   | "worker.arrived"
   | "summary.sent"
+  | "portal.remark"
   | "portal.link";
 
 export async function recordSiteEvent(
@@ -75,6 +76,8 @@ export function describeEvent(type: string, payload: unknown): string {
       return "est arrivé sur le chantier";
     case "summary.sent":
       return "a envoyé le résumé du jour au client";
+    case "portal.remark":
+      return `a laissé une remarque : ${p.message}`;
     case "portal.link":
       return p.action === "revoked" ? "a révoqué le lien client" : "a créé un lien de suivi client";
     default:

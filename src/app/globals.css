@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
+@import "./liquid-glass.css";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -76,7 +77,7 @@
   --font-ui: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
   --font-code: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --font-display: var(--font-ui);
-  --background: #f0efea;
+  --background: #f2f5f8;
   --foreground: #121212;
   --card: #ffffff;
   --card-foreground: #121212;
@@ -92,7 +93,7 @@
   --accent: #f0efea;
   --accent-foreground: #121212;
   --destructive: #b42318;
-  --border: #dcdbd3;
+  --border: #deded6;
   --input: #c9c8c0;
   --ring: #121212;
   --chart-1: #121212;
@@ -100,7 +101,11 @@
   --chart-3: #5c5c57;
   --chart-4: #c9c8c0;
   --chart-5: #1e6b37;
-  --radius: 0.75rem;
+  --radius: 0.5rem;
+  --relief-card: none;
+  --relief-button: none;
+  --relief-inset: none;
+  --relief-ink: none;
   --sidebar: #121212;
   --sidebar-foreground: #b8b8b0;
   --sidebar-primary: #ffd400;
@@ -112,6 +117,7 @@
 }
 
 .dark {
+  --relief-ink: var(--relief-card);
   --background: oklch(0.145 0 0);
   --foreground: oklch(0.985 0 0);
   --card: oklch(0.205 0 0);
@@ -170,17 +176,35 @@
   }
 }
 
+@layer components {
+  [data-slot="card"] {
+    @apply shadow-(--relief-card);
+  }
+
+  [data-slot="button"]:is([data-variant="default"], [data-variant="outline"]):not(:disabled, [aria-disabled="true"]) {
+    @apply shadow-(--relief-button);
+  }
+
+  [data-slot="button"]:is([data-variant="default"], [data-variant="outline"]):active:not(:disabled, [aria-disabled="true"]) {
+    @apply shadow-(--relief-inset);
+  }
+
+  [data-slot="input"]:not(:disabled) {
+    @apply shadow-(--relief-inset);
+  }
+}
+
 @utility label-mono {
   font-family: var(--font-code);
-  font-size: 0.6875rem;
+  font-size: 0.875rem;
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 
-/* Yellow/black hazard tape: reserved for delays. */
+/* Yellow delay marker: reserved for delays. */
 @utility hazard {
-  background-image: repeating-linear-gradient(-45deg, #ffd400 0 3px, #121212 3px 6px);
+  background-color: #ffd400;
 }
 
 /* Navigation progress bar (components/app/navigation-feedback.tsx): grows fast, then slows down. */

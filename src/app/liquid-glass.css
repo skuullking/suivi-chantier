@@ -1,0 +1,170 @@
+/* The glass tint is painted on each surface. Only navigation bars sample the
+   backdrop, keeping long dashboards and feeds inexpensive to scroll. */
+.glass-workspace {
+  --glass-halo: #b7cafa;
+  --glass-secondary: #a5e3eb;
+  --glass-base: #edf2fb;
+  --glass-surface: linear-gradient(155deg, #ffffffed, #f8fbffb8);
+  --glass-edge: #fff;
+  --glass-shadow: 0 1px 2px #142f5912, 0 8px 24px -14px #253c7370, inset 0 1px #fff;
+  --glass-focus: #164ba0;
+  --sidebar-foreground: #d7e4f5;
+  --sidebar-accent: #dbeafe24;
+  --accent: #e7effc;
+  --muted: #e9f0f9;
+  --muted-foreground: #40536b;
+  --border: #c3d1e4;
+  --input: #9dafc8;
+  --ring: var(--glass-focus);
+  background:
+    radial-gradient(ellipse at 90% 0%, var(--glass-secondary), transparent 55%),
+    radial-gradient(ellipse at 4% 12%, var(--glass-halo), transparent 62%),
+    var(--glass-base);
+  background-size: 100% min(65rem, 135vh);
+  background-repeat: no-repeat;
+}
+
+.glass-worker {
+  --glass-halo: #bed4f8;
+  --glass-secondary: #f0dda8;
+}
+
+.glass-client {
+  --glass-halo: #d2cdf7;
+  --glass-secondary: #b6e5ec;
+}
+
+.glass-panel,
+.glass-workspace :where([data-slot="card"], :is(section, article, label).bg-white) {
+  background: var(--glass-surface, #f9fbff);
+  border-color: var(--glass-edge, #fff);
+  box-shadow: var(--glass-shadow, 0 1px 3px #142f591a);
+}
+
+.glass-panel {
+  border: 1px solid var(--glass-edge, #fff);
+}
+
+.glass-heading {
+  background: linear-gradient(120deg, #fffffff0, #e8f4ffd1 66%, #e0ecfcaf);
+  border: 1px solid var(--glass-edge);
+  border-radius: 1.5rem;
+  box-shadow: var(--glass-shadow);
+}
+
+.glass-dark,
+.glass-dock {
+  background:
+    radial-gradient(ellipse at 0% 0%, #608ec45e, transparent 70%),
+    linear-gradient(145deg, #1d3657, #101c32);
+  color: #fff;
+  border: 1px solid #8daed066;
+  box-shadow: inset 0 1px #e6f4ff4d, 0 12px 30px -18px #091932b0;
+  --sidebar-foreground: #d7e4f5;
+  --sidebar-accent: #dbeafe24;
+}
+
+.glass-dark .text-ink-300,
+.glass-dark .text-ink-200,
+.glass-dock .text-ink-300 {
+  color: #d7e4f5;
+}
+
+.glass-dark :where(.border-ink-800, .border-ink-700) {
+  border-color: #9bb9e842;
+}
+
+.glass-bar {
+  background: #edf4ff;
+  border-color: #ffffffc7;
+  box-shadow: 0 3px 14px -9px #132f5f72, inset 0 1px #fff;
+}
+
+.glass-dock {
+  border-radius: 1.375rem;
+}
+
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  .glass-bar {
+    background: #edf4ffdc;
+  }
+
+  .glass-dock {
+    background: linear-gradient(140deg, #263f60ef, #101c32f4);
+  }
+
+  .glass-bar,
+  .glass-dock {
+    -webkit-backdrop-filter: blur(14px) saturate(135%);
+    backdrop-filter: blur(14px) saturate(135%);
+  }
+}
+
+.glass-dark :where(nav a[aria-current="page"]),
+.glass-dock :where(a[aria-current="page"]),
+.glass-primary,
+.glass-workspace :where([data-slot="button"][data-variant="default"].bg-primary) {
+  background: linear-gradient(155deg, #fff4ad, #ffd653 63%, #ffc543);
+  border-color: #ab74164d;
+  box-shadow: inset 0 1px #fff9d6, 0 4px 10px -6px #71480082;
+}
+
+.glass-primary:not(:disabled):hover,
+.glass-workspace :where([data-slot="button"][data-variant="default"].bg-primary):not(:disabled):hover {
+  background: linear-gradient(155deg, #fff9cf, #ffdb66 60%, #ffcc49);
+}
+
+.glass-workspace :where(
+  [data-slot="button"][data-variant="outline"],
+  [data-slot="input"],
+  [data-slot="textarea"],
+  [data-slot="select-trigger"],
+  textarea
+) {
+  background-color: #fbfdfff0;
+  border-color: var(--input);
+  box-shadow: inset 0 1px #fff;
+}
+
+.glass-panel:where(a, button):hover,
+.glass-workspace :where([data-slot="button"][data-variant="outline"]):hover {
+  background: #f0f6ff;
+  border-color: #8da8cd;
+}
+
+.glass-workspace :where(a, button, input, select, textarea):focus-visible {
+  outline: 2px solid var(--glass-focus);
+  outline-offset: 3px;
+}
+
+.glass-dark :where(a, button):focus-visible,
+.glass-dock :where(a, button):focus-visible {
+  outline-color: #fff5b4;
+}
+
+.glass-client :where(section[id], h2[id]) {
+  scroll-margin-top: 1rem;
+}
+
+@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+  .glass-workspace {
+    background: var(--glass-base);
+    --glass-surface: #fff;
+  }
+
+  .glass-heading,
+  .glass-bar {
+    background: #f2f6ff;
+  }
+
+  .glass-dark,
+  .glass-dock {
+    background: #152840;
+  }
+
+  .glass-bar,
+  .glass-dock {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
