@@ -10,7 +10,7 @@ import { WorkerTabBar } from "./tab-bar";
 
 export const metadata: Metadata = { title: { default: "Terrain", template: "%s · ChantierLink" } };
 export const viewport: Viewport = {
-  themeColor: "#121212",
+  themeColor: "#edf4ff",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
@@ -32,8 +32,8 @@ export default async function WorkerLayout({ children }: { children: React.React
     ...todaySites.map((a) => `/w/chantier/${a.siteId}`),
   ];
   return (
-    <div className="bg-background text-ink-900 flex min-h-dvh flex-col">
-      <header className="bg-ink-900 sticky top-0 z-30 flex h-14 items-center gap-2 px-4 text-white">
+    <div className="glass-workspace glass-worker text-ink-900 flex min-h-dvh flex-col">
+      <header className="glass-bar sticky top-0 z-30 flex h-14 items-center gap-2 border-b px-4">
         <Link
           href="/w"
           className="flex min-w-0 items-center gap-2 font-semibold"
@@ -46,7 +46,7 @@ export default async function WorkerLayout({ children }: { children: React.React
         {ctx.role !== "WORKER" ? (
           <Link
             href="/app"
-            className="border-ink-700 ml-auto rounded-lg border px-3 py-1.5 text-sm font-semibold"
+            className="glass-panel ml-auto rounded-full px-3 py-1.5 text-sm font-semibold"
           >
             Bureau
           </Link>

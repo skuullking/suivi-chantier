@@ -53,10 +53,10 @@ export default async function BackOfficeLayout({ children }: { children: React.R
   const isOwner = ctx.role === "OWNER";
 
   return (
-    <div className="bg-background flex min-h-screen">
+    <div className="glass-workspace flex min-h-screen">
       <AppSidebar organizationName={ctx.organization.name} isOwner={isOwner} inboxCount={toSort} />
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="bg-background border-ink-200 sticky top-0 z-30 flex h-[68px] items-center gap-2 border-b px-4 sm:px-8">
+        <header className="glass-bar sticky top-0 z-30 flex h-[68px] items-center gap-2 border-b px-4 sm:px-8">
           <MobileNav organizationName={ctx.organization.name} isOwner={isOwner} inboxCount={toSort} />
           <div className="flex flex-1 items-center">
             <CommandPalette />

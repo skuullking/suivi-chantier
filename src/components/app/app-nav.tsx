@@ -144,7 +144,7 @@ export function AppSidebar({
   inboxCount: Count;
 }) {
   return (
-    <aside className="bg-sidebar sticky top-0 hidden h-screen w-[248px] shrink-0 flex-col gap-7 px-3.5 py-5 lg:flex">
+    <aside className="glass-dark sticky top-3 my-3 ml-3 hidden h-[calc(100dvh-1.5rem)] w-[248px] shrink-0 flex-col gap-7 overflow-y-auto rounded-3xl px-3.5 py-5 lg:flex">
       <Brand organizationName={organizationName} />
       <NavLinks isOwner={isOwner} inboxCount={inboxCount} />
     </aside>
@@ -168,7 +168,7 @@ export function MobileNav({
           <Menu />
         </Button>
       </SheetTrigger>
-      <SheetContent side="left" className="bg-sidebar w-72 border-0 p-4 text-white">
+      <SheetContent side="left" className="glass-dark w-72 overflow-y-auto p-4 text-white">
         <SheetHeader className="p-0">
           <SheetTitle className="text-white">
             <Brand organizationName={organizationName} />
@@ -197,7 +197,7 @@ export function ManagerTabBar({ inboxCount }: { inboxCount: Count }) {
   return (
     <nav
       aria-label="Navigation rapide"
-      className="bg-sidebar fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 gap-1 px-2 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:hidden"
+      className="glass-dock fixed inset-x-2 bottom-[max(0.5rem,env(safe-area-inset-bottom))] z-40 grid grid-cols-5 gap-1 p-1.5 lg:hidden"
     >
       {TABS.map((t) => {
         const active = t.href === activeHref;

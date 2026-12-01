@@ -35,7 +35,7 @@ async function runOrQueue(run: () => Promise<ActionState>, offline: FieldAction)
 }
 
 const big =
-  "flex min-h-16 items-center justify-center gap-2 rounded-2xl border-2 border-ink-900 px-4 text-lg font-bold active:scale-[0.98] transition disabled:opacity-60";
+  "flex min-h-16 items-center justify-center gap-2 rounded-2xl border border-ink-300 px-4 text-lg font-bold transition-colors disabled:opacity-60";
 
 export function FieldButtons({
   siteId,
@@ -64,7 +64,7 @@ export function FieldButtons({
         className={cn(
           big,
           "font-heading col-span-2 min-h-[76px] text-2xl font-extrabold",
-          arrived ? "border-emerald-700 bg-emerald-100 text-emerald-900" : "bg-signal-400 text-ink-900",
+          arrived ? "border-emerald-700 bg-emerald-100 text-emerald-900" : "glass-primary text-ink-900",
         )}
       >
         {pending ? (
@@ -76,13 +76,13 @@ export function FieldButtons({
       </button>
       <Link
         href={`/w/photo?chantier=${siteId}`}
-        className={cn(big, "text-ink-900 min-h-24 flex-col gap-1 bg-white")}
+        className={cn(big, "glass-panel text-ink-900 min-h-24 flex-col gap-1")}
       >
         <Camera className="size-6" aria-hidden /> Photo
       </Link>
       <Link
         href={`/w/vocal?chantier=${siteId}`}
-        className={cn(big, "text-ink-900 min-h-24 flex-col gap-1 bg-white")}
+        className={cn(big, "glass-panel text-ink-900 min-h-24 flex-col gap-1")}
       >
         <Mic className="size-6" aria-hidden /> Vocal
       </Link>

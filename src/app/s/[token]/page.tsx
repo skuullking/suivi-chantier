@@ -27,9 +27,9 @@ function waLink(phone: string) {
 
 function Shell({ children }: { children: React.ReactNode }) {
   return (
-    <div className="bg-background min-h-dvh">
-      <div className="mx-auto max-w-2xl px-4 pt-0 pb-16 sm:pt-6">{children}</div>
-    </div>
+    <main className="glass-workspace glass-client min-h-dvh">
+      <div className="mx-auto max-w-3xl px-4 pt-4 pb-16 sm:px-6 sm:pt-8">{children}</div>
+    </main>
   );
 }
 
@@ -43,7 +43,7 @@ async function ExpiredPage({ organizationId }: { organizationId: string | null }
   return (
     <Shell>
       <div
-        className="border-ink-200 rounded-2xl border bg-white p-6 text-center"
+        className="glass-panel rounded-3xl p-6 text-center"
         data-testid="portal-expired"
       >
         <LogoMark className="mx-auto mb-4 size-10" />
@@ -84,7 +84,7 @@ export default async function ClientPortalPage({
   if (!limit.allowed) {
     return (
       <Shell>
-        <p className="border-ink-200 rounded-2xl border bg-white p-6 text-center">
+        <p className="glass-panel rounded-3xl p-6 text-center">
           Trop de consultations en peu de temps. Réessayez dans quelques minutes.
         </p>
       </Shell>
@@ -139,15 +139,15 @@ export default async function ClientPortalPage({
 
   return (
     <Shell>
-      <header className="bg-ink-900 -mx-4 mb-4 grid gap-4 px-5 pt-6 pb-6 text-white sm:mx-0 sm:rounded-2xl">
+      <header className="glass-dark mb-4 grid gap-5 rounded-3xl p-5 text-white sm:p-8">
         <div className="flex items-center gap-3">
           <LogoMark className="size-9 shrink-0" />
           <p className="label-mono text-ink-300 min-w-0 truncate">{org.name}</p>
         </div>
         <div>
           <p className="mb-2 text-sm font-medium text-ink-300">Suivi de votre chantier</p>
-          <h1 className="text-[2rem] leading-none font-extrabold">{site.title}</h1>
-          <p className="text-ink-300 mt-2 truncate text-sm">{site.address}</p>
+          <h1 className="text-3xl leading-tight font-extrabold sm:text-4xl">{site.title}</h1>
+          <p className="text-ink-300 mt-2 text-sm">{site.address}</p>
         </div>
         <div className="flex items-end justify-between gap-3">
           <span
@@ -177,13 +177,13 @@ export default async function ClientPortalPage({
         </div>
       </header>
 
-      <nav aria-label="Suivi du chantier" className="mb-4 flex flex-wrap gap-2">
+      <nav aria-label="Suivi du chantier" className="glass-panel mb-4 flex flex-wrap gap-1 rounded-2xl p-1.5">
         {[
           ["avancement", "Étapes"],
           ["actualites", "Journal et photos"],
           ["remarque", "Laisser une remarque"],
         ].map(([id, label]) => (
-          <a key={id} href={`#${id}`} className="rounded-lg border border-ink-200 bg-white px-3 py-2 font-semibold hover:bg-signal-100">
+          <a key={id} href={`#${id}`} className="flex min-h-11 items-center rounded-xl px-3 text-sm font-semibold hover:bg-accent">
             {label}
           </a>
         ))}
@@ -254,7 +254,7 @@ export default async function ClientPortalPage({
           Fil d&apos;actualité
         </h2>
         {feed.length === 0 ? (
-          <p className="text-ink-600 rounded-2xl bg-white p-5 ">
+          <p className="glass-panel text-ink-600 rounded-2xl p-5">
             Les nouvelles du chantier arriveront ici.
           </p>
         ) : (
@@ -304,7 +304,7 @@ export default async function ClientPortalPage({
         </section>
       ) : null}
 
-      <section id="remarque" className="mb-4 rounded-lg border border-ink-200 bg-white p-5" aria-labelledby="remark-title">
+      <section id="remarque" className="mb-4 rounded-2xl border border-ink-200 bg-white p-5" aria-labelledby="remark-title">
         <h2 id="remark-title" className="text-xl font-bold">Laisser une remarque</h2>
         <p className="mt-1 text-ink-600">Votre message apparaîtra dans le journal du chantier, côté équipe.</p>
         {remarque === "envoyee" && <p role="status" className="mt-3 font-semibold text-emerald-800">Votre remarque a été transmise.</p>}
@@ -313,7 +313,7 @@ export default async function ClientPortalPage({
         <form action={sendRemark} className="mt-4 grid gap-2">
           <label htmlFor="remark-message" className="font-semibold">Votre message</label>
           <textarea id="remark-message" name="message" rows={4} required maxLength={1000} className="rounded-lg border border-ink-300 p-3" />
-          <button type="submit" className="min-h-12 justify-self-start rounded-lg bg-signal-400 px-4 font-bold text-ink-900">
+          <button type="submit" className="glass-primary min-h-12 justify-self-start rounded-xl border px-4 font-bold text-ink-900">
             Envoyer la remarque
           </button>
         </form>

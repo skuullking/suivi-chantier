@@ -16,7 +16,7 @@ export default async function WorkerTodayPage() {
 
   return (
     <div className="grid gap-5">
-      <header className="rounded-lg border-l-4 border-signal-400 bg-white px-5 py-5">
+      <header className="glass-heading px-5 py-6">
         <p className="label-mono text-ink-600">{formatDayLong(day)}</p>
         <h1 className="mt-1 text-[2.4rem] leading-none font-extrabold">
           Ma journée
@@ -83,7 +83,7 @@ export default async function WorkerTodayPage() {
                   href={urls.google}
                   target="_blank"
                   rel="noopener noreferrer"
-                className="bg-signal-400 flex min-h-14 items-center justify-center rounded-lg text-base font-bold text-ink-900"
+                className="glass-primary flex min-h-14 items-center justify-center rounded-xl border text-base font-bold text-ink-900"
                 >
                   Itinéraire
                 </a>
@@ -91,7 +91,7 @@ export default async function WorkerTodayPage() {
                   href={urls.waze}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="border-ink-900 flex min-h-14 items-center justify-center rounded-xl border-2 text-base font-bold"
+                className="glass-panel flex min-h-14 items-center justify-center rounded-xl text-base font-bold"
                 >
                   Waze
                 </a>
@@ -103,7 +103,7 @@ export default async function WorkerTodayPage() {
                 </div>
               ) : null}
               {s.dayInstructions || s.site.instructions ? (
-                <div className="bg-ink-900 flex gap-2 rounded-xl p-3 text-white">
+                <div className="glass-dark flex gap-2 rounded-xl p-3 text-white">
                   <Info className="text-signal-400 mt-0.5 size-5 shrink-0" aria-hidden />
                   <div className="whitespace-pre-wrap">
                     {s.dayInstructions ? <p className="font-semibold">{s.dayInstructions}</p> : null}

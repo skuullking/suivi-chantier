@@ -75,6 +75,7 @@ export default async function DashboardPage() {
   return (
     <>
       <PageHeader
+        className="glass-heading p-5 sm:p-7"
         eyebrow={formatDayLong(today(ctx.organizationTimeZone))}
         title="Pilotage des chantiers"
         description={
@@ -149,7 +150,7 @@ export default async function DashboardPage() {
             href={a.href ?? "/app/a-traiter"}
             data-testid={`alert-${a.key}`}
             className={cn(
-              "border-ink-200 hover:border-ink-900 flex min-w-0 flex-col gap-1.5 rounded-lg border bg-white p-4 transition-colors",
+              "glass-panel flex min-w-0 flex-col gap-1.5 rounded-2xl p-4 transition-colors",
             )}
           >
             <span className={cn("label-mono", a.danger ? "text-red-700" : "text-ink-600")}>{a.label}</span>
@@ -193,7 +194,7 @@ export default async function DashboardPage() {
                 prefetch={false}
                 key={s.id}
                 href={`/app/chantiers/${s.id}`}
-                className="border-ink-200 hover:border-ink-900 grid min-w-0 gap-4 rounded-[14px] border bg-white p-5 transition-colors"
+                className="glass-panel grid min-w-0 gap-4 rounded-2xl p-5 transition-colors"
                 data-testid="dashboard-site"
               >
                 <div className="flex flex-wrap items-start justify-between gap-3">
@@ -241,7 +242,7 @@ export default async function DashboardPage() {
 
         <div className="grid content-start gap-5">
           <section
-            className="bg-ink-900 grid gap-3 rounded-[14px] p-5 text-white"
+            className="glass-dark grid gap-3 rounded-2xl p-5 text-white"
             aria-labelledby="todo-title"
           >
             <div className="flex items-center justify-between">
@@ -315,7 +316,7 @@ export default async function DashboardPage() {
             </CardContent>
           </Card>
 
-          <section aria-labelledby="activity-title" className="px-1">
+          <section aria-labelledby="activity-title" className="rounded-2xl border bg-white p-4">
             <h2 id="activity-title" className="label-mono text-ink-600 mb-2">
               Fil d&apos;activité
             </h2>
