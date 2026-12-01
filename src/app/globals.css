@@ -76,7 +76,7 @@
   --font-ui: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
   --font-code: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --font-display: var(--font-ui);
-  --background: #f7f7f3;
+  --background: #f2f5f8;
   --foreground: #121212;
   --card: #ffffff;
   --card-foreground: #121212;
@@ -101,10 +101,10 @@
   --chart-4: #c9c8c0;
   --chart-5: #1e6b37;
   --radius: 0.5rem;
-  --relief-card: 4px 4px 10px #25251a12, -3px -3px 8px #ffffff;
-  --relief-button: 2px 2px 5px #25251a24, -2px -2px 4px #ffffff85;
-  --relief-inset: inset 2px 2px 4px #25251a18, inset -2px -2px 4px #ffffff9c;
-  --relief-ink: 5px 5px 12px #1212122b, -3px -3px 8px #ffffff;
+  --relief-card: none;
+  --relief-button: none;
+  --relief-inset: none;
+  --relief-ink: none;
   --sidebar: #121212;
   --sidebar-foreground: #b8b8b0;
   --sidebar-primary: #ffd400;
@@ -116,9 +116,6 @@
 }
 
 .dark {
-  --relief-card: 4px 4px 10px #00000070, -3px -3px 8px #ffffff0e;
-  --relief-button: 2px 2px 5px #00000070, -2px -2px 4px #ffffff18;
-  --relief-inset: inset 2px 2px 4px #00000060, inset -2px -2px 4px #ffffff16;
   --relief-ink: var(--relief-card);
   --background: oklch(0.145 0 0);
   --foreground: oklch(0.985 0 0);
@@ -198,7 +195,7 @@
 
 @utility label-mono {
   font-family: var(--font-code);
-  font-size: 0.6875rem;
+  font-size: 0.875rem;
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;

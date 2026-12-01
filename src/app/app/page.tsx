@@ -16,7 +16,7 @@ import { LateBadge, ProgressBar, SiteStatusBadge, StepRibbon } from "@/component
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { today } from "@/lib/dates";
-import { formatDayLong, formatRelative } from "@/lib/format";
+import { formatDay, formatDayLong, formatRelative } from "@/lib/format";
 import { SLOT_LABELS } from "@/lib/labels";
 import { cn } from "@/lib/utils";
 import { requireManager } from "@/server/auth/context";
@@ -47,6 +47,8 @@ export default async function DashboardPage() {
 
   const toHandle = alerts.pendingPhotos + alerts.openInbox + alerts.draftSummaries;
   const stats = [
+    { key: "active", count: data.sites.length, label: "Chantiers actifs", detail: "Planifiés, en cours ou en pause", href: "/app/chantiers" },
+    { key: "planning", count: data.todayAssignments.length, label: "Affectations du jour", detail: "Planning de l’équipe", href: "/app/planning" },
     {
       key: "late",
       count: alerts.lateSites.length,
@@ -74,7 +76,7 @@ export default async function DashboardPage() {
     <>
       <PageHeader
         eyebrow={formatDayLong(today(ctx.organizationTimeZone))}
-        title={`Bonjour ${ctx.user.name.split(" ")[0]}`}
+        title="Pilotage des chantiers"
         description={
           <span className="font-heading text-ink-900 text-lg font-bold sm:text-xl">
             {alerts.lateSites.length
@@ -138,20 +140,16 @@ export default async function DashboardPage() {
 
       <section
         aria-label="Chiffres clés"
-        className="border-ink-200 mb-8 grid grid-cols-2 overflow-hidden rounded-[14px] border bg-white lg:grid-cols-4"
+        className="mb-8 grid grid-cols-2 gap-3 md:grid-cols-3 2xl:grid-cols-6"
       >
-        {stats.map((a, i) => (
+        {stats.map((a) => (
           <Link
             prefetch={false}
             key={a.key}
             href={a.href ?? "/app/a-traiter"}
             data-testid={`alert-${a.key}`}
             className={cn(
-              "border-ink-200 hover:bg-ink-50 flex min-w-0 flex-col gap-1.5 p-5 transition-colors",
-              i % 2 === 0 && "border-r",
-              i < 2 && "border-b lg:border-b-0",
-              i === 1 && "lg:border-r",
-              i === 2 && "lg:border-r",
+              "border-ink-200 hover:border-ink-900 flex min-w-0 flex-col gap-1.5 rounded-lg border bg-white p-4 transition-colors",
             )}
           >
             <span className={cn("label-mono", a.danger ? "text-red-700" : "text-ink-600")}>{a.label}</span>
@@ -231,6 +229,11 @@ export default async function DashboardPage() {
                     </span>
                   ) : null}
                 </div>
+                <p className="border-t pt-3 text-sm text-ink-600">
+                  {s.steps.filter((step) => step.status === "DONE").length}/{s.steps.length} étapes terminées
+                  {" · "}
+                  {s.plannedEnd ? `Fin prévue le ${formatDay(s.plannedEnd)}` : "Fin à planifier"}
+                </p>
               </Link>
             ))
           )}

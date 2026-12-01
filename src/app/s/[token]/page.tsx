@@ -1,6 +1,7 @@
 import { CalendarDays, Check, Circle, Download, Loader, Mail, MessageCircle, Phone } from "lucide-react";
 import type { Metadata } from "next";
 import { headers } from "next/headers";
+import { redirect } from "next/navigation";
 import { LogoMark } from "@/components/brand/logo";
 import { formatDateTime, formatDay, formatDayLong } from "@/lib/format";
 import { DOCUMENT_TYPE_LABELS, SLOT_LABELS } from "@/lib/labels";
@@ -10,6 +11,7 @@ import { db } from "@/server/db";
 import { consumeRateLimit } from "@/server/security/rate-limit";
 import { clientIpFromHeaders } from "@/server/security/request";
 import { portalData, resolvePortalToken } from "@/server/services/portal";
+import { recordSiteEvent } from "@/server/services/events";
 import { PhotoFeed } from "./photo-feed";
 
 export const metadata: Metadata = {
@@ -69,7 +71,13 @@ async function ExpiredPage({ organizationId }: { organizationId: string | null }
   );
 }
 
-export default async function ClientPortalPage({ params }: { params: Promise<{ token: string }> }) {
+export default async function ClientPortalPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ token: string }>;
+  searchParams: Promise<{ remarque?: string }>;
+}) {
   const { token } = await params;
   const ip = clientIpFromHeaders(await headers());
   const limit = await consumeRateLimit(`portal:${ip}`, 120, 600);
@@ -90,6 +98,27 @@ export default async function ClientPortalPage({ params }: { params: Promise<{ t
     siteId: resolved.siteId,
   });
   const { site, organization: org } = data;
+  const { remarque } = await searchParams;
+
+  async function sendRemark(form: FormData) {
+    "use server";
+    const raw = form.get("message");
+    const message = typeof raw === "string" ? raw.trim() : "";
+    const returnUrl = `/s/${token}?remarque=`;
+    if (!message || message.length > 1000) redirect(`${returnUrl}invalide#remarque`);
+    const senderIp = clientIpFromHeaders(await headers());
+    const limit = await consumeRateLimit(`portal-remark:${senderIp}`, 10, 600);
+    if (!limit.allowed) redirect(`${returnUrl}limite#remarque`);
+    const link = await resolvePortalToken(token);
+    if (link.status !== "ok") redirect(`/s/${token}`);
+    await recordSiteEvent({
+      organizationId: link.organizationId,
+      siteId: link.siteId,
+      type: "portal.remark",
+      payload: { message },
+    });
+    redirect(`${returnUrl}envoyee#remarque`);
+  }
 
   // Feed: summaries and photos, newest first, grouped by day.
   type FeedDay = { key: string; summary: string | null; photos: typeof data.photos };
@@ -116,6 +145,7 @@ export default async function ClientPortalPage({ params }: { params: Promise<{ t
           <p className="label-mono text-ink-300 min-w-0 truncate">{org.name}</p>
         </div>
         <div>
+          <p className="mb-2 text-sm font-medium text-ink-300">Suivi de votre chantier</p>
           <h1 className="text-[2rem] leading-none font-extrabold">{site.title}</h1>
           <p className="text-ink-300 mt-2 truncate text-sm">{site.address}</p>
         </div>
@@ -146,6 +176,18 @@ export default async function ClientPortalPage({ params }: { params: Promise<{ t
           <StepRibbon steps={data.steps} size="sm" tone="dark" />
         </div>
       </header>
+
+      <nav aria-label="Suivi du chantier" className="mb-4 flex flex-wrap gap-2">
+        {[
+          ["avancement", "Étapes"],
+          ["actualites", "Journal et photos"],
+          ["remarque", "Laisser une remarque"],
+        ].map(([id, label]) => (
+          <a key={id} href={`#${id}`} className="rounded-lg border border-ink-200 bg-white px-3 py-2 font-semibold hover:bg-signal-100">
+            {label}
+          </a>
+        ))}
+      </nav>
 
       <section className="border-ink-200 mb-4 rounded-2xl border bg-white p-5" aria-labelledby="avancement">
         <h2 id="avancement" className="text-xl font-extrabold">
@@ -261,6 +303,21 @@ export default async function ClientPortalPage({ params }: { params: Promise<{ t
           </ul>
         </section>
       ) : null}
+
+      <section id="remarque" className="mb-4 rounded-lg border border-ink-200 bg-white p-5" aria-labelledby="remark-title">
+        <h2 id="remark-title" className="text-xl font-bold">Laisser une remarque</h2>
+        <p className="mt-1 text-ink-600">Votre message apparaîtra dans le journal du chantier, côté équipe.</p>
+        {remarque === "envoyee" && <p role="status" className="mt-3 font-semibold text-emerald-800">Votre remarque a été transmise.</p>}
+        {remarque === "limite" && <p role="alert" className="mt-3 text-red-800">Trop d’envois. Réessayez dans quelques minutes.</p>}
+        {remarque === "invalide" && <p role="alert" className="mt-3 text-red-800">Écrivez un message de 1 à 1 000 caractères.</p>}
+        <form action={sendRemark} className="mt-4 grid gap-2">
+          <label htmlFor="remark-message" className="font-semibold">Votre message</label>
+          <textarea id="remark-message" name="message" rows={4} required maxLength={1000} className="rounded-lg border border-ink-300 p-3" />
+          <button type="submit" className="min-h-12 justify-self-start rounded-lg bg-signal-400 px-4 font-bold text-ink-900">
+            Envoyer la remarque
+          </button>
+        </form>
+      </section>
 
       <section className="border-ink-200 rounded-2xl border bg-white p-5" aria-labelledby="contact">
         <h2 id="contact" className="mb-3 text-lg font-bold">
