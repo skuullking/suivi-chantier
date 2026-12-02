@@ -38,7 +38,8 @@ test("inscription d'une entreprise puis invitation d'un ouvrier qui rejoint l'é
   await workerPage.getByLabel("Choisissez un mot de passe").fill("motdepasse-ouvrier");
   await workerPage.getByRole("button", { name: "Rejoindre l'équipe" }).click();
   await expect(workerPage).toHaveURL(/\/w$/);
-  await expect(workerPage.getByRole("heading", { name: /Bonjour Marc/ })).toBeVisible();
+  await expect(workerPage.getByRole("heading", { name: "Ma journée" })).toBeVisible();
+  await expect(workerPage.getByText("Bonjour Marc", { exact: true })).toBeVisible();
 
   // A worker cannot open the back-office
   await workerPage.goto("/app/equipe");
