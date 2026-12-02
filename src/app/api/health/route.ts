@@ -9,7 +9,12 @@ export const dynamic = "force-dynamic";
 export async function GET() {
   const checks: Record<string, "ok" | "error"> = {};
   try {
-    await db.$queryRaw`SELECT 1`;
+    // Check access to the account tables, not only whether PostgreSQL accepts a connection.
+    await db.$queryRaw`
+      SELECT 1
+      FROM "User", "Organization", "Membership", "Session", "RateLimit"
+      LIMIT 0
+    `;
     checks.database = "ok";
   } catch (error) {
     logger.error({ err: error }, "Healthcheck : base de données indisponible");

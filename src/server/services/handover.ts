@@ -19,7 +19,7 @@ const GREY = "#57534e";
 /** Narrow / non-breaking spaces (fr-FR number format) and arrows are missing from the WinAnsi PDF fonts. */
 const PDF_SPACES = new RegExp(`[${String.fromCharCode(0x202f, 0xa0)}]`, "g");
 const PDF_ARROW = new RegExp(String.fromCharCode(0x2192), "g");
-export const HANDOVER_FOOTER = "Document récapitulatif généré par ChantierLink";
+export const HANDOVER_FOOTER = "Document récapitulatif généré par Ouvrivo";
 
 async function photoBuffer(key: string): Promise<Buffer | null> {
   try {
@@ -54,7 +54,7 @@ export async function buildHandoverPdf(siteId: string, options: { signatures: bo
     info: {
       Title: `Dossier de fin de chantier — ${site.title}`,
       Author: site.organization.name,
-      Creator: "ChantierLink",
+      Creator: "Ouvrivo",
     },
   });
   // Standard PDF fonts use WinAnsi: replace the characters it lacks (narrow spaces of fr-FR numbers, arrows).

@@ -1,4 +1,4 @@
-# ChantierLink
+# Ouvrivo
 
 Le « dossier chantier » ultra-simple des artisans du bâtiment (charpentiers, menuisiers, piscinistes, rénovation,
 paysagistes — TPE de 1 à 10 personnes) :
@@ -11,6 +11,26 @@ paysagistes — TPE de 1 à 10 personnes) :
 
 Tout fonctionne en local **sans aucune clé** : WhatsApp, IA, transcription, OCR, e-mails et paiement sont simulés,
 et des simulateurs permettent de tout essayer.
+
+---
+
+## Nouveautés : Ouvrivo et les comptes sur serveur
+
+- **Nouveau nom : Ouvrivo.** Le nom change dans l’interface, l’appli installable, le portail client et les messages.
+  Les comptes, liens clients, sessions, volumes et anciens paramètres de base et de stockage restent compatibles.
+- **Inscription persistante** sur `/inscription`. Le serveur Next.js valide le formulaire et crée dans PostgreSQL,
+  au sein d’une seule transaction, l’entreprise, son propriétaire, l’essai, les modèles d’étapes et la première
+  session. Le mot de passe est haché avec Argon2id ; le jeton de session est haché en base et le cookie est
+  inaccessible à JavaScript (et marqué `Secure` en HTTPS). L’adresse e-mail est normalisée et unique en base.
+- **Pilotage des inscriptions** : `SIGN_UP_ENABLED=false` ferme les inscriptions publiques au prochain démarrage
+  (avec Docker, relancez `docker compose up -d --force-recreate app`), sans affecter les connexions existantes ni les invitations. L’abus est limité par adresse IP en base.
+- **Serveur et base** : Docker Compose lance le serveur Next.js, PostgreSQL, le worker et le proxy Caddy.
+  Les migrations s’appliquent avant le démarrage du serveur ; `/api/health` vérifie les tables de comptes et le stockage.
+
+Pour essayer sur votre ordinateur : `docker compose up -d --build`, puis ouvrez
+[http://localhost/inscription](http://localhost/inscription). Sans Docker, suivez le démarrage rapide ci-dessous.
+Pour un vrai hébergement, configurez le serveur HTTPS et les secrets avant de l’exposer :
+[voir la mise en production](#7-mise-en-production-proxmox-vps).
 
 ---
 
@@ -185,6 +205,8 @@ conteneur LXC avec l'option « nesting » pour Docker.
    S3_SECRET_ACCESS_KEY=<même mot de passe que MINIO_ROOT_PASSWORD>
    ENABLE_DEV_TOOLS=false
    SEED_DEMO=false
+   SIGN_UP_ENABLED=true                           # false pour fermer l’inscription publique
+   MAIL_FROM=Ouvrivo <no-reply@mon-entreprise.fr>
    MAIL_DRIVER=smtp                                # + SMTP_HOST / SMTP_PORT / SMTP_USER / SMTP_PASSWORD
    ```
 
@@ -192,7 +214,11 @@ conteneur LXC avec l'option « nesting » pour Docker.
    Pour un stockage S3 externe (Scaleway, OVH…), renseignez `S3_ENDPOINT`, `S3_BUCKET`, clés et région.
 
 3. **Démarrer** : `docker compose up -d --build` puis `docker compose ps` (tous les services « healthy »).
-   Créez votre compte sur `https://<domaine>/inscription`.
+   Vérifiez `curl --fail https://<domaine>/api/health`, puis créez votre compte sur
+   `https://<domaine>/inscription` et reconnectez-vous sur `/connexion` pour vérifier la persistance.
+   PostgreSQL et MinIO ne sont pas publiés sur Internet par cette pile ; Mailpit n’écoute que sur la boucle
+   locale de l’hôte. Utilisez un vrai SMTP pour les invitations et les réinitialisations de mot de passe.
+   L’inscription ne vérifie pas encore la propriété de l’adresse e-mail.
 
 4. **Mettre à jour** : `git pull && docker compose up -d --build` (les migrations s'appliquent automatiquement).
 

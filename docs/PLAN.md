@@ -1,4 +1,4 @@
-# Plan de réalisation — ChantierLink
+# Plan de réalisation — Ouvrivo
 
 Application SaaS de « dossier chantier » pour artisans du bâtiment (TPE 1 à 10 personnes).
 Trois publics : le **patron / bureau** (espace `/app`, desktop d'abord), l'**ouvrier** (PWA `/w`, mobile d'abord, hors-ligne),

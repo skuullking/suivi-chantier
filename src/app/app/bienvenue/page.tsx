@@ -20,7 +20,7 @@ export default async function WelcomePage() {
   return (
     <>
       <PageHeader
-        title={`Bienvenue sur ChantierLink, ${ctx.user.name.split(" ")[0]} !`}
+        title={`Bienvenue sur Ouvrivo, ${ctx.user.name.split(" ")[0]} !`}
         description="Votre entreprise est créée et votre essai gratuit de 14 jours commence. 4 étapes, 10 minutes."
       />
       <OnboardingSteps

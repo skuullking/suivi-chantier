@@ -7,7 +7,7 @@ export default function PrivacyPage() {
     <>
       <h1>Politique de confidentialité</h1>
       <p>
-        ChantierLink est édité par <mark>[raison sociale]</mark> (« nous »). Cette politique explique quelles
+        Ouvrivo est édité par <mark>[raison sociale]</mark> (« nous »). Cette politique explique quelles
         données personnelles sont traitées, pourquoi, combien de temps, et comment exercer vos droits (RGPD).
       </p>
       <h2>Rôles</h2>

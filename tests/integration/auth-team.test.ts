@@ -5,7 +5,7 @@ import { db } from "@/server/db";
 import { AppError, ForbiddenError } from "@/server/errors";
 import { consumeRateLimit } from "@/server/security/rate-limit";
 import { authenticate, isResetTokenValid, requestPasswordReset, resetPassword } from "@/server/services/auth";
-import { signUp } from "@/server/services/organizations";
+import { registerOwner, signUp } from "@/server/services/organizations";
 import {
   acceptInvitation,
   changeMemberRole,
@@ -51,6 +51,48 @@ describe("sign-up", () => {
     );
     const { organization } = await signUp({ ...base, organizationName: "Piscines Bleues", email: "b@b.fr" });
     expect(organization.slug).toBe("piscines-bleues-2");
+  });
+  it("persists the first session and refuses concurrent registrations with the same email", async () => {
+    const input = {
+      organizationName: "Atelier Concurrent",
+      trade: "JOINER" as const,
+      name: "Camille Durand",
+      email: "Camille@Example.test",
+      password: "motdepasse-solide",
+    };
+    const results = await Promise.allSettled([
+      registerOwner(input, { userAgent: "Test d’inscription" }),
+      registerOwner({ ...input, email: input.email.toLowerCase() }, {}),
+    ]);
+    const successes = results.filter((result) => result.status === "fulfilled");
+    expect(successes).toHaveLength(1);
+    expect(results.find((result) => result.status === "rejected")).toMatchObject({
+      reason: { code: "EMAIL_TAKEN" },
+    });
+    const { user, organization, session } = successes[0]!.value;
+    expect(await db.organization.count({ where: { name: input.organizationName } })).toBe(1);
+    expect(await db.user.count({ where: { email: input.email.toLowerCase() } })).toBe(1);
+    expect(await db.session.findUnique({ where: { id: hashToken(session.token) } })).toMatchObject({
+      userId: user.id,
+      organizationId: organization.id,
+    });
+    expect(await resolveSession(session.token)).toMatchObject({ role: "OWNER", orgId: organization.id });
+  });
+
+  it("keeps both accounts when different businesses choose the same name concurrently", async () => {
+    const input = {
+      organizationName: "Atelier Homonyme",
+      trade: "JOINER" as const,
+      name: "Camille Durand",
+      password: "motdepasse-solide",
+    };
+    const created = await Promise.all(
+      ["a@example.test", "b@example.test"].map((email) => registerOwner({ ...input, email }, {})),
+    );
+    expect(created.map(({ organization }) => organization.slug).sort()).toEqual([
+      "atelier-homonyme",
+      "atelier-homonyme-2",
+    ]);
   });
 });
 

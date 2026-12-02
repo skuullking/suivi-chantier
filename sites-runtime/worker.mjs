@@ -72,7 +72,9 @@ function trackChanges(engine) {
       if (!/^\s*(?:select|show|explain|begin|commit|rollback)\b/i.test(sql)) changes();
       return result;
     };
-    return () => { target[method] = original; };
+    return () => {
+      target[method] = original;
+    };
   };
   for (const method of ["query", "exec"]) {
     watch(engine, method, () => {
@@ -84,17 +86,23 @@ function trackChanges(engine) {
   const transaction = engine.transaction;
   engine.transaction = async function (run, ...args) {
     let changed = false;
-    const result = await transaction.call(this, async (tx) => {
-      const recordChange = () => { changed = true; };
-      const restoreQuery = watch(tx, "query", recordChange);
-      const restoreExec = watch(tx, "exec", recordChange);
-      try {
-        return await run(tx);
-      } finally {
-        restoreQuery();
-        restoreExec();
-      }
-    }, ...args);
+    const result = await transaction.call(
+      this,
+      async (tx) => {
+        const recordChange = () => {
+          changed = true;
+        };
+        const restoreQuery = watch(tx, "query", recordChange);
+        const restoreExec = watch(tx, "exec", recordChange);
+        try {
+          return await run(tx);
+        } finally {
+          restoreQuery();
+          restoreExec();
+        }
+      },
+      ...args,
+    );
     const state = storage.getStore();
     if (changed && state?.ready && state.engine === engine) state.changed = true;
     return result;
@@ -105,7 +113,7 @@ async function ensureLease(state, deadline, signal) {
   state.lease ??= await acquireLease(state.bucket, deadline, signal);
   if (!state.lease) {
     state.busy = true;
-    throw new Error("ChantierLink database is busy");
+    throw new Error("Ouvrivo database is busy");
   }
 }
 
@@ -176,7 +184,7 @@ async function openDatabase(state, assets, request) {
   state.inLane = await enterDatabaseLane(deadline, request.signal);
   if (!state.inLane) {
     state.busy = true;
-    throw new Error("ChantierLink database is busy");
+    throw new Error("Ouvrivo database is busy");
   }
   if (!state.readOnly) await ensureLease(state, deadline, request.signal);
   return loadDatabase(state, assets, request, deadline);
@@ -195,7 +203,7 @@ function requestState(request, env, readOnly) {
     bucket: env.BUCKET,
     readOnly,
     database() {
-      if (state.finished) throw new Error("ChantierLink request has ended");
+      if (state.finished) throw new Error("Ouvrivo request has ended");
       return (state.databasePromise ??= openDatabase(state, env.ASSETS, request));
     },
   };
@@ -249,9 +257,9 @@ async function fetchRequest(request, env, ctx) {
   if (!env.BUCKET) return new Response("Le stockage du site est indisponible.", { status: 503 });
 
   // The customer portal (/s) tracks visits and enforces a database rate limit.
-  const readOnly = request.method === "GET" && (
-    /^\/(?:app|w)(?:\/|$)/.test(path) || path === "/api/health" || path === "/api/search"
-  );
+  const readOnly =
+    request.method === "GET" &&
+    (/^\/(?:app|w)(?:\/|$)/.test(path) || path === "/api/health" || path === "/api/search");
   const state = requestState(request, env, readOnly);
   const maintenance = [];
   if (readOnly) state.deferWrite = (callback) => maintenance.push(callback);
@@ -259,7 +267,9 @@ async function fetchRequest(request, env, ctx) {
   const background = [];
   const execution = {
     passThroughOnException: ctx.passThroughOnException.bind(ctx),
-    waitUntil(promise) { background.push(promise); },
+    waitUntil(promise) {
+      background.push(promise);
+    },
   };
 
   try {
@@ -273,16 +283,18 @@ async function fetchRequest(request, env, ctx) {
       return rendered;
     });
     if (maintenance.length) {
-      ctx.waitUntil(runRequest(requestState(request, env, false), async () => {
-        for (const callback of maintenance) await callback();
-      }).catch((error) => console.error("Session maintenance failed", error)));
+      ctx.waitUntil(
+        runRequest(requestState(request, env, false), async () => {
+          for (const callback of maintenance) await callback();
+        }).catch((error) => console.error("Session maintenance failed", error)),
+      );
     }
     if (!state.busy) return response;
   } catch (error) {
     if (!state.busy) throw error;
   }
 
-  return new Response("ChantierLink est occupé. Réessaie dans quelques secondes.", {
+  return new Response("Ouvrivo est occupé. Réessaie dans quelques secondes.", {
     status: 503,
     headers: { "Retry-After": "3" },
   });

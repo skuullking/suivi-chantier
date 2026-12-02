@@ -100,7 +100,7 @@ export async function exportOrganization(ctx: ServiceContext) {
     stream: zipStream([
       {
         name: "LISEZ-MOI.txt",
-        content: "Export complet ChantierLink : donnees.json (toutes les tables) et fichiers originaux.\n",
+        content: "Export complet Ouvrivo : donnees.json (toutes les tables) et fichiers originaux.\n",
       },
       { name: "donnees.json", content: json(data) },
       ...documents.map((d) => ({

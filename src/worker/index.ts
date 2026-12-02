@@ -23,10 +23,7 @@ async function main() {
   for (const s of SCHEDULES) {
     await b.schedule(s.name, s.cron, {}, { tz: "UTC" });
   }
-  logger.info(
-    { mode: env().JOBS_MODE, schedules: SCHEDULES.map((s) => s.name) },
-    "Worker ChantierLink démarré",
-  );
+  logger.info({ mode: env().JOBS_MODE, schedules: SCHEDULES.map((s) => s.name) }, "Worker Ouvrivo démarré");
 }
 
 async function shutdown(signal: string) {

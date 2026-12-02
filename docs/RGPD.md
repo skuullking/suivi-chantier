@@ -1,14 +1,14 @@
 # RGPD — registre des traitements et fonctionnement
 
-Ce document décrit les données personnelles traitées par ChantierLink et les mécanismes prévus pour respecter le
+Ce document décrit les données personnelles traitées par Ouvrivo et les mécanismes prévus pour respecter le
 RGPD. Il sert de base au registre des traitements de l'éditeur et à l'accord de sous-traitance (DPA) proposé aux
 entreprises clientes. Les passages entre crochets sont à compléter.
 
 ## 1. Rôles
 
-| Données                                                        | Responsable de traitement | ChantierLink            |
+| Données                                                        | Responsable de traitement | Ouvrivo                 |
 | -------------------------------------------------------------- | ------------------------- | ----------------------- |
-| Comptes utilisateurs (patron, bureau, ouvriers), facturation   | Éditeur de ChantierLink   | Responsable             |
+| Comptes utilisateurs (patron, bureau, ouvriers), facturation   | Éditeur de Ouvrivo        | Responsable             |
 | Clients finaux, chantiers, photos, vocaux, documents, messages | L'entreprise artisanale   | Sous-traitant (art. 28) |
 
 ## 2. Registre des traitements

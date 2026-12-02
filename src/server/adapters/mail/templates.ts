@@ -17,7 +17,7 @@ export function renderEmail(content: EmailContent): { html: string; text: string
     ? `<p style="margin:24px 0"><a href="${escape(content.cta.url)}" style="background:#ffd400;color:#121212;border:1px solid #121212;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:600;display:inline-block">${escape(content.cta.label)}</a></p>
        <p style="margin:0 0 16px;font-size:13px;color:#6b7280">Si le bouton ne fonctionne pas, copiez ce lien : ${escape(content.cta.url)}</p>`
     : "";
-  const footer = content.footer ?? "Envoyé par ChantierLink.";
+  const footer = content.footer ?? "Envoyé par Ouvrivo.";
   const html = `<!doctype html><html lang="fr"><body style="margin:0;background:#f5f5f4;font-family:Arial,Helvetica,sans-serif">
   <div style="max-width:560px;margin:0 auto;padding:32px 16px">
     <div style="background:#ffffff;border-radius:12px;padding:28px">

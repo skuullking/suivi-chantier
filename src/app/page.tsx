@@ -6,7 +6,7 @@ import { PLANS } from "@/server/services/plan-limits";
 const FEATURES = [
   {
     title: "Le terrain parle, ça se range",
-    text: "Photos, vocaux et « j'arrive » partent de l'appli ou de WhatsApp, même sans réseau. ChantierLink trouve le bon chantier et la bonne étape.",
+    text: "Photos, vocaux et « j'arrive » partent de l'appli ou de WhatsApp, même sans réseau. Ouvrivo trouve le bon chantier et la bonne étape.",
   },
   {
     title: "Le client suit sans appeler",
@@ -36,7 +36,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
     <div className="bg-background flex min-h-screen flex-col">
       {compte === "supprime" ? (
         <p className="bg-emerald-100 px-4 py-3 text-center text-sm text-emerald-900" role="status">
-          Votre compte a été supprimé, ainsi que toutes ses données. Merci d&apos;avoir utilisé ChantierLink.
+          Votre compte a été supprimé, ainsi que toutes ses données. Merci d&apos;avoir utilisé Ouvrivo.
         </p>
       ) : null}
       <header className="mx-auto flex w-full max-w-[1240px] flex-wrap items-center justify-between gap-3 px-4 py-5 sm:px-8">
@@ -81,7 +81,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
           </div>
 
           <div
-            aria-label="Exemple d'échange WhatsApp avec ChantierLink"
+            aria-label="Exemple d'échange WhatsApp avec Ouvrivo"
             role="img"
             className="bg-ink-900 flex w-full max-w-[460px] flex-[1_1_360px] flex-col gap-3.5 rounded-3xl p-6 text-white shadow-(--relief-ink)"
           >
@@ -106,7 +106,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
         <section className="bg-ink-900 text-ink-200" aria-labelledby="features-title">
           <div className="mx-auto max-w-[1240px] px-4 py-16 sm:px-8">
             <h2 id="features-title" className="sr-only">
-              Ce que fait ChantierLink
+              Ce que fait Ouvrivo
             </h2>
             <div className="grid gap-x-10 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
               {FEATURES.map((f, i) => (
@@ -147,7 +147,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
 
       <footer className="border-ink-200 border-t">
         <div className="text-ink-600 mx-auto flex max-w-[1240px] flex-col gap-2 px-4 py-6 text-sm sm:flex-row sm:justify-between sm:px-8">
-          <span>© {new Date().getFullYear()} ChantierLink — hébergé dans l&apos;Union européenne</span>
+          <span>© {new Date().getFullYear()} Ouvrivo — hébergé dans l&apos;Union européenne</span>
           <span className="flex gap-4">
             <Link href="/mentions-legales" className="hover:underline">
               Mentions légales

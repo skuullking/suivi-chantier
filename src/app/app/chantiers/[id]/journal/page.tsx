@@ -117,7 +117,7 @@ export default async function SiteJournalPage({ params }: { params: Promise<{ id
             {events.map((e) => (
               <li key={e.id} className="border-ink-200 border-l-2 pl-3">
                 <p>
-                  <strong>{e.actorName ?? "ChantierLink"}</strong> {describeEvent(e.type, e.payload)}
+                  <strong>{e.actorName ?? "Ouvrivo"}</strong> {describeEvent(e.type, e.payload)}
                 </p>
                 <p className="text-muted-foreground text-xs">{formatDateTime(e.createdAt)}</p>
               </li>

@@ -18,13 +18,13 @@ const code = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: { default: "ChantierLink", template: "%s · ChantierLink" },
+  title: { default: "Ouvrivo", template: "%s · Ouvrivo" },
   description:
     "Le dossier chantier ultra-simple des artisans du bâtiment : photos, documents, planning et suivi client au même endroit.",
-  applicationName: "ChantierLink",
+  applicationName: "Ouvrivo",
   manifest: "/manifest.webmanifest",
   icons: { icon: "/icons/icon-192.png", apple: "/icons/apple-touch-icon.png" },
-  appleWebApp: { capable: true, title: "ChantierLink", statusBarStyle: "default" },
+  appleWebApp: { capable: true, title: "Ouvrivo", statusBarStyle: "default" },
 };
 
 export const viewport: Viewport = {

@@ -8,7 +8,7 @@ export default function TermsPage() {
       <h1>Conditions générales d&apos;utilisation et de vente</h1>
       <h2>1. Objet</h2>
       <p>
-        ChantierLink est un logiciel en ligne de suivi de chantier destiné aux professionnels du bâtiment. Les
+        Ouvrivo est un logiciel en ligne de suivi de chantier destiné aux professionnels du bâtiment. Les
         présentes conditions régissent son utilisation et l&apos;abonnement.
       </p>
       <h2>2. Compte et accès</h2>

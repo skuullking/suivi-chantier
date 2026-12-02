@@ -87,7 +87,7 @@ export function demoPdf(options: {
       .moveDown(2)
       .fontSize(9)
       .fillColor("#777")
-      .text(options.footer ?? "Document de démonstration ChantierLink.", 50);
+      .text(options.footer ?? "Document de démonstration Ouvrivo.", 50);
     doc.end();
   });
 }

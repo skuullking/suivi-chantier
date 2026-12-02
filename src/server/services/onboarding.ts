@@ -91,7 +91,7 @@ export async function createDemoSite(ctx: ServiceContext) {
       city: "Exempleville",
       plannedStart: start.toISOString().slice(0, 10),
       plannedEnd: addDays(start, 30).toISOString().slice(0, 10),
-      description: "Chantier fictif pour découvrir ChantierLink.",
+      description: "Chantier fictif pour découvrir Ouvrivo.",
       instructions: "Exemple de consigne : code du portail 1234.",
     },
     templateId: template?.id,

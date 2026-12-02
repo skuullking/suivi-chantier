@@ -15,7 +15,7 @@ test("inscription d'une entreprise puis invitation d'un ouvrier qui rejoint l'é
   await page.getByRole("button", { name: "Créer mon compte" }).click();
 
   await expect(page).toHaveURL(/\/app\/bienvenue/);
-  await expect(page.getByRole("heading", { name: /Bienvenue sur ChantierLink/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Bienvenue sur Ouvrivo/ })).toBeVisible();
 
   // Invite a worker
   await page.goto("/app/equipe");
@@ -52,6 +52,38 @@ test("inscription d'une entreprise puis invitation d'un ouvrier qui rejoint l'é
   // The owner sees the new member
   await page.reload();
   await expect(page.getByTestId("member-row").filter({ hasText: "Marc Petit" })).toBeVisible();
+});
+
+test("un compte nouvellement créé peut se reconnecter dans un autre navigateur", async ({
+  page,
+  browser,
+}) => {
+  const email = uniqueEmail("persistance");
+  await page.goto("/inscription");
+  await page.getByLabel("Nom de l'entreprise").fill("Atelier Persistance");
+  await page.getByLabel("Votre métier principal").selectOption("JOINER");
+  await page.getByLabel("Votre nom").fill("Camille Durand");
+  await page.getByLabel("Adresse e-mail").fill(email);
+  await page.getByLabel("Mot de passe").fill("motdepasse-solide");
+  await page.getByRole("button", { name: "Créer mon compte" }).click();
+  await expect(page).toHaveURL(/\/app\/bienvenue/);
+
+  const freshContext = await browser.newContext();
+  try {
+    const freshPage = await freshContext.newPage();
+    await freshPage.goto("/connexion");
+    await freshPage.getByLabel("Adresse e-mail").fill(email.toUpperCase());
+    await freshPage.getByLabel("Mot de passe").fill("motdepasse-solide");
+    await freshPage.getByRole("button", { name: "Se connecter" }).click();
+    await expect(freshPage).toHaveURL(/\/app(?:\/|$)/);
+    const cookies = await freshContext.cookies();
+    expect(cookies.find((cookie) => cookie.name === "cl_session")).toMatchObject({
+      httpOnly: true,
+      sameSite: "Lax",
+    });
+  } finally {
+    await freshContext.close();
+  }
 });
 
 test("connexion refusée avec un mauvais mot de passe", async ({ page }) => {

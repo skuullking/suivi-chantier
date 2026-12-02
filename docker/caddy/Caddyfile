@@ -1,4 +1,4 @@
-# Reverse proxy in front of ChantierLink. SITE_ADDRESS=":80" (demo) or your domain for automatic HTTPS (Let's Encrypt).
+# Reverse proxy in front of Ouvrivo. SITE_ADDRESS=":80" (demo) or your domain for automatic HTTPS (Let's Encrypt).
 {$SITE_ADDRESS::80} {
 	encode zstd gzip
 
