@@ -11,7 +11,7 @@ export default async function VoicePage({ searchParams }: { searchParams: Promis
   const targets = await uploadTargets(ctx);
   if (targets.length === 0) {
     return (
-      <div className="rounded-2xl bg-white p-5 ">
+      <div className="rounded-2xl bg-white p-5">
         <p className="text-lg font-semibold">Aucun chantier pour l&apos;instant.</p>
       </div>
     );

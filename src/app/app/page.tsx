@@ -47,8 +47,20 @@ export default async function DashboardPage() {
 
   const toHandle = alerts.pendingPhotos + alerts.openInbox + alerts.draftSummaries;
   const stats = [
-    { key: "active", count: data.sites.length, label: "Chantiers actifs", detail: "Planifiés, en cours ou en pause", href: "/app/chantiers" },
-    { key: "planning", count: data.todayAssignments.length, label: "Affectations du jour", detail: "Planning de l’équipe", href: "/app/planning" },
+    {
+      key: "active",
+      count: data.sites.length,
+      label: "Chantiers actifs",
+      detail: "Planifiés, en cours ou en pause",
+      href: "/app/chantiers",
+    },
+    {
+      key: "planning",
+      count: data.todayAssignments.length,
+      label: "Affectations du jour",
+      detail: "Planning de l’équipe",
+      href: "/app/planning",
+    },
     {
       key: "late",
       count: alerts.lateSites.length,
@@ -124,7 +136,11 @@ export default async function DashboardPage() {
             <ul className="grid gap-1 sm:grid-cols-2">
               {onboardingSteps.map((s) => (
                 <li key={s.label}>
-                  <Link prefetch={false} href={s.href} className="flex min-h-9 items-center gap-2 text-sm hover:underline">
+                  <Link
+                    prefetch={false}
+                    href={s.href}
+                    className="flex min-h-9 items-center gap-2 text-sm hover:underline"
+                  >
                     {s.done ? (
                       <CheckCircle2 className="size-4 text-emerald-700" aria-label="Fait" />
                     ) : (
@@ -149,9 +165,7 @@ export default async function DashboardPage() {
             key={a.key}
             href={a.href ?? "/app/a-traiter"}
             data-testid={`alert-${a.key}`}
-            className={cn(
-              "glass-panel flex min-w-0 flex-col gap-1.5 rounded-2xl p-4 transition-colors",
-            )}
+            className={cn("glass-panel flex min-w-0 flex-col gap-1.5 rounded-2xl p-4 transition-colors")}
           >
             <span className={cn("label-mono", a.danger ? "text-red-700" : "text-ink-600")}>{a.label}</span>
             <span
@@ -184,7 +198,9 @@ export default async function DashboardPage() {
               description="Créez un chantier à partir d'un modèle d'étapes : c'est prêt en une minute."
               action={
                 <Button asChild>
-                  <Link prefetch={false} href="/app/chantiers/nouveau">Créer un chantier</Link>
+                  <Link prefetch={false} href="/app/chantiers/nouveau">
+                    Créer un chantier
+                  </Link>
                 </Button>
               }
             />
@@ -230,7 +246,7 @@ export default async function DashboardPage() {
                     </span>
                   ) : null}
                 </div>
-                <p className="border-t pt-3 text-sm text-ink-600">
+                <p className="text-ink-600 border-t pt-3 text-sm">
                   {s.steps.filter((step) => step.status === "DONE").length}/{s.steps.length} étapes terminées
                   {" · "}
                   {s.plannedEnd ? `Fin prévue le ${formatDay(s.plannedEnd)}` : "Fin à planifier"}
@@ -241,10 +257,7 @@ export default async function DashboardPage() {
         </section>
 
         <div className="grid content-start gap-5">
-          <section
-            className="glass-dark grid gap-3 rounded-2xl p-5 text-white"
-            aria-labelledby="todo-title"
-          >
+          <section className="glass-dark grid gap-3 rounded-2xl p-5 text-white" aria-labelledby="todo-title">
             <div className="flex items-center justify-between">
               <h2 id="todo-title" className="text-[1.35rem] font-extrabold">
                 À traiter
@@ -278,7 +291,9 @@ export default async function DashboardPage() {
               </ul>
             )}
             <Button asChild className="h-11 border-0">
-              <Link prefetch={false} href="/app/a-traiter">Tout traiter</Link>
+              <Link prefetch={false} href="/app/a-traiter">
+                Tout traiter
+              </Link>
             </Button>
           </section>
 

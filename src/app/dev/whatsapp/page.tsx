@@ -89,7 +89,7 @@ export default async function WhatsAppSimulatorPage({
                 key={m.id}
                 data-testid={inbound ? "wa-sent" : "wa-reply"}
                 className={cn(
-                  "max-w-[80%] rounded-lg px-3 py-2 text-sm ",
+                  "max-w-[80%] rounded-lg px-3 py-2 text-sm",
                   inbound ? "self-end bg-[#d9fdd3]" : "self-start bg-white",
                 )}
               >

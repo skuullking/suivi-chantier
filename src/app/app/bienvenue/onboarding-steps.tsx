@@ -78,7 +78,11 @@ export function OnboardingSteps(props: {
         <p className="text-ink-700">
           {steps.length ? steps.join(" → ") : "Vous créerez vos propres étapes."}
         </p>
-        <Link prefetch={false} href="/app/parametres/modeles" className="text-signal-700 w-fit hover:underline">
+        <Link
+          prefetch={false}
+          href="/app/parametres/modeles"
+          className="text-signal-700 w-fit hover:underline"
+        >
           Personnaliser les modèles
         </Link>
       </StepCard>
@@ -89,7 +93,9 @@ export function OnboardingSteps(props: {
           Associez aussi son numéro WhatsApp pour qu&apos;il puisse envoyer photos et vocaux.
         </p>
         <Button asChild variant={props.done.worker ? "outline" : "default"} className="w-fit">
-          <Link prefetch={false} href="/app/equipe">{props.done.worker ? "Gérer l'équipe" : "Inviter un ouvrier"}</Link>
+          <Link prefetch={false} href="/app/equipe">
+            {props.done.worker ? "Gérer l'équipe" : "Inviter un ouvrier"}
+          </Link>
         </Button>
       </StepCard>
 
@@ -112,7 +118,9 @@ export function OnboardingSteps(props: {
         )}
         <div className="flex flex-wrap gap-2">
           <Button asChild variant={props.done.site ? "outline" : "default"}>
-            <Link prefetch={false} href="/app/chantiers/nouveau">Créer un chantier</Link>
+            <Link prefetch={false} href="/app/chantiers/nouveau">
+              Créer un chantier
+            </Link>
           </Button>
           <Button
             variant="outline"
@@ -159,7 +167,9 @@ export function OnboardingSteps(props: {
       </StepCard>
 
       <Button asChild variant="ghost" className="w-fit">
-        <Link prefetch={false} href="/app">Aller au tableau de bord</Link>
+        <Link prefetch={false} href="/app">
+          Aller au tableau de bord
+        </Link>
       </Button>
     </div>
   );

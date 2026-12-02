@@ -22,9 +22,11 @@ function getClient() {
 
   const connectionString =
     process.env.DATABASE_URL ?? "postgresql://chantierlink:chantierlink@localhost:5433/chantierlink";
-  const client = (localPrisma ??= globalForPrisma.prisma ?? new PrismaClient({
-    adapter: new PrismaPg({ connectionString }),
-  }));
+  const client = (localPrisma ??=
+    globalForPrisma.prisma ??
+    new PrismaClient({
+      adapter: new PrismaPg({ connectionString }),
+    }));
   if (process.env.NODE_ENV !== "production") globalForPrisma.prisma = client;
   return client;
 }

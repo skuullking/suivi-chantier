@@ -151,7 +151,7 @@ export function CameraCapture({
             type="button"
             onClick={shoot}
             aria-label="Prendre la photo"
-            className="absolute bottom-5 left-1/2 size-20 -translate-x-1/2 rounded-full border-[6px] border-white bg-white/30  active:scale-95"
+            className="absolute bottom-5 left-1/2 size-20 -translate-x-1/2 rounded-full border-[6px] border-white bg-white/30 active:scale-95"
           />
         ) : null}
       </div>

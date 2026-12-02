@@ -90,7 +90,9 @@ export default async function ClientsPage({
           description="Ajoutez vos clients pour créer leurs chantiers et leur partager l'avancement."
           action={
             <Button asChild>
-              <Link prefetch={false} href="/app/clients/nouveau">Ajouter un client</Link>
+              <Link prefetch={false} href="/app/clients/nouveau">
+                Ajouter un client
+              </Link>
             </Button>
           }
         />
@@ -109,7 +111,11 @@ export default async function ClientsPage({
               {clients.map((c) => (
                 <tr key={c.id} className="hover:bg-ink-50" data-testid="client-row">
                   <td className="px-4 py-3">
-                    <Link prefetch={false} href={`/app/clients/${c.id}`} className="text-ink-900 font-medium hover:underline">
+                    <Link
+                      prefetch={false}
+                      href={`/app/clients/${c.id}`}
+                      className="text-ink-900 font-medium hover:underline"
+                    >
                       {c.name}
                     </Link>
                     <p className="text-muted-foreground text-xs">
