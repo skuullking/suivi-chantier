@@ -210,7 +210,7 @@ export async function executeCommand(
         organizationId: ctx.organizationId,
         siteId,
         actorId: ctx.userId,
-        type: "note.added",
+        type: "worker.finished",
       });
       return `Bonne fin de journée ✅ Départ enregistré sur « ${siteTitle} ».`;
     }
