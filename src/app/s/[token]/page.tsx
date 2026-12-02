@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { LogoMark } from "@/components/brand/logo";
-import { formatDateTime, formatDay, formatDayLong } from "@/lib/format";
+import { capitalizeFirst, formatDateTime, formatDay, formatDayLong } from "@/lib/format";
 import { DOCUMENT_TYPE_LABELS, SLOT_LABELS } from "@/lib/labels";
 import { cn } from "@/lib/utils";
 import { StepRibbon } from "@/components/app/status";
@@ -237,7 +237,7 @@ export default async function ClientPortalPage({
                 key={u.date.toISOString()}
                 className="flex justify-between gap-2 border-b pb-2 last:border-0"
               >
-                <span className="font-medium capitalize">{formatDayLong(u.date)}</span>
+                <span className="font-medium">{capitalizeFirst(formatDayLong(u.date))}</span>
                 <span className="text-ink-600 text-right text-sm">
                   {u.fullDay ? "Journée" : SLOT_LABELS[u.slot as keyof typeof SLOT_LABELS]}
                   {u.startTime ? ` dès ${u.startTime.replace(":", " h ")}` : ""}
@@ -265,7 +265,9 @@ export default async function ClientPortalPage({
               className="border-ink-200 rounded-2xl border bg-white p-5"
               data-testid="portal-day"
             >
-              <h3 className="font-semibold capitalize">{formatDayLong(new Date(`${d.key}T00:00:00Z`))}</h3>
+              <h3 className="font-semibold">
+                {capitalizeFirst(formatDayLong(new Date(`${d.key}T00:00:00Z`)))}
+              </h3>
               {d.summary ? <p className="text-ink-800 mt-2 whitespace-pre-wrap">{d.summary}</p> : null}
               {d.photos.length ? (
                 <PhotoFeed

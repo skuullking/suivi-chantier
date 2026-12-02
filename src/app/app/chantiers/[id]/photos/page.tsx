@@ -3,11 +3,12 @@ import Link from "next/link";
 import { EmptyState } from "@/components/app/page-header";
 import { toGridPhotos } from "@/components/app/photo-data";
 import { PhotoGrid } from "@/components/app/photo-grid";
-import { formatDateTime, formatDayLong } from "@/lib/format";
+import { capitalizeFirst, formatDateTime, formatDayLong } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { requireManager } from "@/server/auth/context";
 import { can } from "@/server/permissions/can";
 import { listSiteMedia, mediaUrls } from "@/server/services/media";
+import { siteStepOptions } from "@/server/services/sites";
 import { loadSite } from "../site-data";
 
 const FILTERS = [
@@ -28,13 +29,14 @@ export default async function SitePhotosPage({
   const { id } = await params;
   const sp = await searchParams;
   const status = FILTERS.find((f) => f.key === sp.statut && f.key)?.key || undefined;
-  const [site, media] = await Promise.all([
+  const canValidate = can(ctx.actor, "media.validate", { organizationId: ctx.organizationId });
+  const [site, media, moveTargets] = await Promise.all([
     loadSite(ctx, id),
     listSiteMedia(ctx, id, { status, stepId: sp.etape || undefined }),
+    canValidate ? siteStepOptions(ctx) : Promise.resolve([]),
   ]);
   const photos = media.filter((m) => m.kind === "PHOTO");
   const voices = media.filter((m) => m.kind !== "PHOTO");
-  const canValidate = can(ctx.actor, "media.validate", { organizationId: ctx.organizationId });
   const byStep = sp.vue !== "date";
   const href = (patch: Record<string, string>) =>
     `?${new URLSearchParams({ ...(sp as Record<string, string>), ...patch }).toString()}`;
@@ -99,10 +101,11 @@ export default async function SitePhotosPage({
       ) : (
         groups.map((g) => (
           <section key={g.key} className="grid gap-2">
-            <h2 className="font-semibold capitalize">
-              {g.title} <span className="text-muted-foreground text-sm font-normal">({g.items.length})</span>
+            <h2 className="font-semibold">
+              {capitalizeFirst(g.title)}{" "}
+              <span className="text-muted-foreground text-sm font-normal">({g.items.length})</span>
             </h2>
-            <PhotoGrid photos={toGridPhotos(g.items)} canValidate={canValidate} />
+            <PhotoGrid photos={toGridPhotos(g.items)} canValidate={canValidate} moveTargets={moveTargets} />
           </section>
         ))
       )}

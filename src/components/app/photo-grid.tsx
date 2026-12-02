@@ -1,13 +1,20 @@
 "use client";
 
-import { Check, Crop, Droplets, Pencil, RotateCcw, Undo2, X } from "lucide-react";
+import { Check, Crop, Droplets, FolderInput, Pencil, RotateCcw, Trash2, Undo2, X } from "lucide-react";
 import { useCallback, useOptimistic, useRef, useState, useTransition } from "react";
+import { ConfirmButton } from "@/components/app/confirm-button";
 import { notify } from "@/components/app/notify";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
-import { editPhotoAction, updateMediaCaptionAction, validateMediaAction } from "@/server/actions/field";
+import {
+  deleteMediaAction,
+  editPhotoAction,
+  reassignMediaAction,
+  updateMediaCaptionAction,
+  validateMediaAction,
+} from "@/server/actions/field";
 
 export type GridPhoto = {
   id: string;
@@ -19,9 +26,14 @@ export type GridPhoto = {
   author: string | null;
   step: string | null;
   site: string | null;
+  siteId: string | null;
+  stepId: string | null;
   takenAt: string;
   edited: boolean;
 };
+
+/** A site the photo can be moved to, with its steps. */
+export type MoveTarget = { id: string; label: string; steps: { id: string; label: string }[] };
 
 const STATUS_STYLE = {
   PENDING: "bg-signal-400",
@@ -37,9 +49,12 @@ const STATUS_LABEL = { PENDING: "À valider", APPROVED: "Validée", REJECTED: "R
 export function PhotoGrid({
   photos: serverPhotos,
   canValidate,
+  moveTargets = [],
 }: {
   photos: GridPhoto[];
   canValidate: boolean;
+  /** Sites offered in the "Déplacer" control of the viewer (wrong site or step). */
+  moveTargets?: MoveTarget[];
 }) {
   // Optimistic status: the badge changes on click, the server confirms (or rolls back) in the background.
   const [photos, setOptimisticStatus] = useOptimistic(
@@ -214,7 +229,13 @@ export function PhotoGrid({
           </li>
         ))}
       </ul>
-      <PhotoViewer photo={open} onClose={() => setOpen(null)} canValidate={canValidate} onValidate={act} />
+      <PhotoViewer
+        photo={open}
+        onClose={() => setOpen(null)}
+        canValidate={canValidate}
+        onValidate={act}
+        moveTargets={moveTargets}
+      />
     </div>
   );
 }
@@ -226,17 +247,21 @@ function PhotoViewer({
   onClose,
   canValidate,
   onValidate,
+  moveTargets,
 }: {
   photo: GridPhoto | null;
   onClose: () => void;
   canValidate: boolean;
   onValidate: (ids: string[], status: "APPROVED" | "REJECTED" | "PENDING") => void;
+  moveTargets: MoveTarget[];
 }) {
   const [mode, setMode] = useState<"view" | "crop" | "blur">("view");
   const [crop, setCrop] = useState<Rect | null>(null);
   const [blurs, setBlurs] = useState<Rect[]>([]);
   const [drawing, setDrawing] = useState<{ x0: number; y0: number; rect: Rect } | null>(null);
   const [caption, setCaption] = useState("");
+  const [targetSite, setTargetSite] = useState("");
+  const [targetStep, setTargetStep] = useState("");
   const [current, setCurrent] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const box = useRef<HTMLDivElement>(null);
@@ -247,7 +272,12 @@ function PhotoViewer({
     setCrop(null);
     setBlurs([]);
     setCaption(photo.caption ?? "");
+    setTargetSite(photo.siteId ?? "");
+    setTargetStep(photo.stepId ?? "");
   }
+  const targetSteps = moveTargets.find((t) => t.id === targetSite)?.steps ?? [];
+  const moved =
+    photo !== null && (targetSite !== (photo.siteId ?? "") || targetStep !== (photo.stepId ?? ""));
 
   const rel = (e: React.PointerEvent) => {
     const r = box.current!.getBoundingClientRect();
@@ -409,12 +439,73 @@ function PhotoViewer({
                     Enregistrer
                   </Button>
                 </div>
+                {moveTargets.length ? (
+                  <div className="flex flex-wrap items-center gap-2">
+                    <FolderInput className="text-muted-foreground size-4" aria-hidden />
+                    <select
+                      aria-label="Chantier de la photo"
+                      value={targetSite}
+                      onChange={(e) => (setTargetSite(e.target.value), setTargetStep(""))}
+                      className="h-9 min-w-0 flex-1 rounded-lg border bg-white px-2 text-sm"
+                    >
+                      {moveTargets.map((t) => (
+                        <option key={t.id} value={t.id}>
+                          {t.label}
+                        </option>
+                      ))}
+                    </select>
+                    <select
+                      aria-label="Étape de la photo"
+                      value={targetStep}
+                      onChange={(e) => setTargetStep(e.target.value)}
+                      className="h-9 min-w-0 flex-1 rounded-lg border bg-white px-2 text-sm"
+                    >
+                      <option value="">Sans étape</option>
+                      {targetSteps.map((st) => (
+                        <option key={st.id} value={st.id}>
+                          {st.label}
+                        </option>
+                      ))}
+                    </select>
+                    <Button
+                      variant="outline"
+                      disabled={pending || !moved || !targetSite}
+                      onClick={() =>
+                        startTransition(async () => {
+                          const result = await reassignMediaAction(
+                            photo.id,
+                            targetSite,
+                            targetStep || undefined,
+                          );
+                          notify(result);
+                          if (result.ok) onClose();
+                        })
+                      }
+                    >
+                      Déplacer
+                    </Button>
+                  </div>
+                ) : null}
                 <div className="flex flex-wrap justify-end gap-2 border-t pt-3">
                   {photo.original ? (
                     <Button asChild variant="ghost" size="sm" className="mr-auto">
                       <a href={photo.original}>Télécharger l&apos;original</a>
                     </Button>
                   ) : null}
+                  <ConfirmButton
+                    title="Supprimer cette photo ?"
+                    description="La photo et ses fichiers sont effacés définitivement. Pour la cacher au client, refusez-la plutôt."
+                    confirmLabel="Supprimer"
+                    onConfirm={async () => {
+                      const result = await deleteMediaAction(photo.id);
+                      notify(result);
+                      if (result.ok) onClose();
+                    }}
+                  >
+                    <Button variant="ghost" className="text-red-700" disabled={pending}>
+                      <Trash2 aria-hidden /> Supprimer
+                    </Button>
+                  </ConfirmButton>
                   <Button
                     variant="destructive"
                     onClick={() => {

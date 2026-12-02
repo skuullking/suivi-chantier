@@ -1,6 +1,6 @@
 import { AlertTriangle, History, Lock, MessageSquareText, Mic, Sparkles } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { formatDateTime, formatDayLong } from "@/lib/format";
+import { capitalizeFirst, formatDateTime, formatDayLong } from "@/lib/format";
 import { requireManager } from "@/server/auth/context";
 import { loadSite } from "../site-data";
 import { describeEvent } from "@/server/services/events";
@@ -45,9 +45,10 @@ export default async function SiteJournalPage({ params }: { params: Promise<{ id
             ) : (
               summaries.map((s) => (
                 <article key={s.id} className="rounded-lg border p-3" data-testid="journal-summary">
-                  <p className="flex items-center gap-2 text-sm font-medium capitalize">
-                    <Sparkles className="text-signal-600 size-4" aria-hidden /> {formatDayLong(s.date)}
-                    <span className="text-muted-foreground text-xs font-normal normal-case">
+                  <p className="flex items-center gap-2 text-sm font-medium">
+                    <Sparkles className="text-signal-600 size-4" aria-hidden />{" "}
+                    {capitalizeFirst(formatDayLong(s.date))}
+                    <span className="text-muted-foreground text-xs font-normal">
                       — {SUMMARY_LABELS[s.status]}
                     </span>
                   </p>
