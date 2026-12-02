@@ -10,6 +10,8 @@ type MediaRow = Parameters<typeof mediaUrls>[0] & {
   author?: { name: string } | null;
   step?: { title: string } | null;
   site?: { title: string } | null;
+  siteId?: string | null;
+  stepId?: string | null;
 };
 
 /** Server → client mapping of photos (signed URLs). */
@@ -28,6 +30,8 @@ export function toGridPhotos(rows: MediaRow[], withSite = false): GridPhoto[] {
         author: m.author?.name ?? null,
         step: m.step?.title ?? null,
         site: withSite ? (m.site?.title ?? null) : null,
+        siteId: m.siteId ?? null,
+        stepId: m.stepId ?? null,
         takenAt: formatDateTime(m.capturedAt ?? m.receivedAt),
         edited: Boolean(m.editedKey),
       };

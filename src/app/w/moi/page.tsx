@@ -14,7 +14,7 @@ export default async function MePage() {
   const vapid = env().VAPID_PUBLIC_KEY ?? null;
   return (
     <div className="grid gap-4">
-      <section className="rounded-2xl bg-white p-5 ">
+      <section className="rounded-2xl bg-white p-5">
         <h1 className="text-2xl font-bold">{ctx.user.name}</h1>
         <p className="text-ink-600">
           {ROLE_LABELS[ctx.role]} · {ctx.organization.name}

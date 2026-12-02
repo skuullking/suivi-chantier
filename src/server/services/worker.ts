@@ -1,5 +1,5 @@
 /** Data and actions of the worker mobile space (/w). */
-import { addDays, today } from "@/lib/dates";
+import { addDays, dayKeyInTimeZone, dayRangeInTimeZone, today } from "@/lib/dates";
 import type { ServiceContext } from "@/server/auth/context";
 import { db } from "@/server/db";
 import { nextStep } from "@/server/domain/progress";
@@ -121,6 +121,10 @@ export async function uploadTargets(ctx: ServiceContext) {
 /** "J'arrive": marks the arrival on today's assignment and informs the office. */
 export async function arriveOnSite(ctx: ServiceContext, siteId: string) {
   const { site } = await loadSiteFor(ctx, siteId, "note.create");
+  // Already arrived today (from the day screen, the site screen or a queued offline action): nothing more to do,
+  // so the office is not notified twice.
+  const already = await arrivalToday(ctx, siteId);
+  if (already) return { arrivedAt: already };
   const day = today(ctx.organizationTimeZone);
   const now = new Date();
   await db.$transaction(async (tx) => {
@@ -150,10 +154,30 @@ export async function arriveOnSite(ctx: ServiceContext, siteId: string) {
   return { arrivedAt: now };
 }
 
+/** When the connected member tapped "J'arrive" on this site today (organization time zone), or null. */
+export async function arrivalToday(ctx: ServiceContext, siteId: string): Promise<Date | null> {
+  const { start, end } = dayRangeInTimeZone(
+    dayKeyInTimeZone(new Date(), ctx.organizationTimeZone),
+    ctx.organizationTimeZone,
+  );
+  const event = await db.siteEvent.findFirst({
+    where: {
+      organizationId: ctx.organizationId,
+      siteId,
+      actorId: ctx.userId,
+      type: "worker.arrived",
+      createdAt: { gte: start, lt: end },
+    },
+    orderBy: { createdAt: "asc" },
+    select: { createdAt: true },
+  });
+  return event?.createdAt ?? null;
+}
+
 /** Detail of a site for the worker (only if assigned). */
 export async function workerSite(ctx: ServiceContext, siteId: string) {
   // Access check and data in parallel: if the check fails, Promise.all rejects and nothing is returned.
-  const [, site, plans, myMedia, tasks] = await Promise.all([
+  const [, site, plans, myMedia, tasks, arrivedAt] = await Promise.all([
     loadSiteFor(ctx, siteId, "site.view"),
     db.site.findUniqueOrThrow({ where: { id: siteId }, select: siteSelect }),
     db.document.findMany({
@@ -169,6 +193,7 @@ export async function workerSite(ctx: ServiceContext, siteId: string) {
       where: { organizationId: ctx.organizationId, siteId, status: "TODO" },
       orderBy: [{ date: { sort: "asc", nulls: "last" } }],
     }),
+    arrivalToday(ctx, siteId),
   ]);
-  return { site, currentStep: nextStep(site.steps), plans, myMedia, tasks };
+  return { site, currentStep: nextStep(site.steps), plans, myMedia, tasks, arrivedAt };
 }

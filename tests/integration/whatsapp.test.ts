@@ -170,10 +170,13 @@ describe("WhatsApp reception", () => {
     const problem = await db.note.findFirstOrThrow({ where: { kind: "PROBLEM" } });
     expect(problem).toMatchObject({ text: "panne fendue", internal: true, siteId: site.id });
     expect(await db.notification.count({ where: { userId: a.owner.id, type: "problem.reported" } })).toBe(1);
+    await receiveWhatsAppPayload(payload({ type: "text", text: { body: "Fini" } }));
+    expect(await db.siteEvent.count({ where: { siteId: site.id, type: "worker.finished" } })).toBe(1);
     const bodies = (await replies()).map((r) => r.body);
     expect(bodies[0]).toContain("Arrivée enregistrée");
     expect(bodies[1]).toMatch(/Étape « .+ » terminée ✅ Avancement du chantier : \d+ %/);
     expect(bodies[2]).toContain("Problème transmis");
+    expect(bodies[3]).toContain("Départ enregistré");
   });
 
   it("sends low-confidence items to « À traiter » with the AI proposal, then files them in one click", async () => {

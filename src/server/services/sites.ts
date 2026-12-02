@@ -126,6 +126,26 @@ export async function siteOptions(ctx: ServiceContext, includeClosed = false) {
   });
 }
 
+/** Open sites with their steps, for "move to / file into" pickers (inbox, photo viewer). Managers only. */
+export async function siteStepOptions(ctx: ServiceContext) {
+  assertCan(ctx.actor, "site.list", { organizationId: ctx.organizationId });
+  const sites = await db.site.findMany({
+    where: { organizationId: ctx.organizationId, status: { notIn: ["ARCHIVED"] } },
+    select: {
+      id: true,
+      title: true,
+      code: true,
+      steps: { select: { id: true, title: true }, orderBy: { order: "asc" } },
+    },
+    orderBy: { title: "asc" },
+  });
+  return sites.map((s) => ({
+    id: s.id,
+    label: `${s.title} (${s.code})`,
+    steps: s.steps.map((st) => ({ id: st.id, label: st.title })),
+  }));
+}
+
 function siteInfoData(info: SiteInfoInput) {
   return {
     title: info.title,

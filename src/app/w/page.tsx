@@ -18,10 +18,8 @@ export default async function WorkerTodayPage() {
     <div className="grid gap-5">
       <header className="glass-heading px-5 py-6">
         <p className="label-mono text-ink-600">{formatDayLong(day)}</p>
-        <h1 className="mt-1 text-[2.4rem] leading-none font-extrabold">
-          Ma journée
-        </h1>
-        <p className="mt-2 text-ink-600">Bonjour {ctx.user.name.split(" ")[0]}</p>
+        <h1 className="mt-1 text-[2.4rem] leading-none font-extrabold">Ma journée</h1>
+        <p className="text-ink-600 mt-2">Bonjour {ctx.user.name.split(" ")[0]}</p>
       </header>
 
       {sites.length === 0 ? (
@@ -83,7 +81,7 @@ export default async function WorkerTodayPage() {
                   href={urls.google}
                   target="_blank"
                   rel="noopener noreferrer"
-                className="glass-primary flex min-h-14 items-center justify-center rounded-xl border text-base font-bold text-ink-900"
+                  className="glass-primary text-ink-900 flex min-h-14 items-center justify-center rounded-xl border text-base font-bold"
                 >
                   Itinéraire
                 </a>
@@ -91,7 +89,7 @@ export default async function WorkerTodayPage() {
                   href={urls.waze}
                   target="_blank"
                   rel="noopener noreferrer"
-                className="glass-panel flex min-h-14 items-center justify-center rounded-xl text-base font-bold"
+                  className="glass-panel flex min-h-14 items-center justify-center rounded-xl text-base font-bold"
                 >
                   Waze
                 </a>

@@ -270,7 +270,7 @@ export function SummaryCard({
         <Link href={`/app/chantiers/${summary.siteId}/journal`} className="font-semibold hover:underline">
           {summary.siteTitle}
         </Link>
-        <span className="text-muted-foreground text-sm capitalize">{summary.dateLabel}</span>
+        <span className="text-muted-foreground text-sm">{summary.dateLabel}</span>
       </div>
       <Textarea
         value={text}

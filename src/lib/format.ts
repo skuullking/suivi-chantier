@@ -35,6 +35,12 @@ export function formatDay(date: Date | string | null | undefined): string {
   return new Intl.DateTimeFormat("fr-FR", { dateStyle: "medium", timeZone: "UTC" }).format(new Date(date));
 }
 
+/** Upper-cases the first letter only ("mercredi 2 décembre" → "Mercredi 2 décembre"). CSS `capitalize` would
+ * upper-case every word, which is wrong in French. */
+export function capitalizeFirst(text: string): string {
+  return text.charAt(0).toLocaleUpperCase("fr-FR") + text.slice(1);
+}
+
 export function formatDayLong(date: Date | string): string {
   return new Intl.DateTimeFormat("fr-FR", {
     weekday: "long",

@@ -21,7 +21,7 @@ export default async function WorkerSitePage({ params }: { params: Promise<{ id:
     if (e instanceof NotFoundError) notFound();
     throw e;
   });
-  const { site, currentStep, plans, myMedia, tasks } = data;
+  const { site, currentStep, plans, myMedia, tasks, arrivedAt } = data;
   const urls = mapsUrls(
     [site.address, site.postalCode, site.city].filter(Boolean).join(" "),
     site.latitude,
@@ -30,7 +30,7 @@ export default async function WorkerSitePage({ params }: { params: Promise<{ id:
 
   return (
     <div className="grid gap-4">
-      <section className="grid gap-3 rounded-2xl bg-white p-4 ">
+      <section className="grid gap-3 rounded-2xl bg-white p-4">
         <div>
           <p className="text-ink-500 font-mono text-sm">{site.code}</p>
           <h1 className="text-2xl font-bold">{site.title}</h1>
@@ -73,12 +73,12 @@ export default async function WorkerSitePage({ params }: { params: Promise<{ id:
         ) : null}
         <FieldButtons
           siteId={site.id}
-          arrivedAt={null}
+          arrivedAt={arrivedAt ? arrivedAt.toISOString() : null}
           currentStep={currentStep ? { id: currentStep.id, title: currentStep.title } : null}
         />
       </section>
 
-      <section className="grid gap-3 rounded-2xl bg-white p-4 ">
+      <section className="grid gap-3 rounded-2xl bg-white p-4">
         <h2 className="text-lg font-bold">Étapes</h2>
         <ProgressBar value={site.progress} label="Avancement du chantier" />
         <ol className="grid gap-2">
@@ -101,7 +101,7 @@ export default async function WorkerSitePage({ params }: { params: Promise<{ id:
       ) : null}
 
       {plans.length ? (
-        <section className="grid gap-2 rounded-2xl bg-white p-4 ">
+        <section className="grid gap-2 rounded-2xl bg-white p-4">
           <h2 className="text-lg font-bold">Plans</h2>
           {plans.map((p) => (
             <a
@@ -121,7 +121,7 @@ export default async function WorkerSitePage({ params }: { params: Promise<{ id:
         </section>
       ) : null}
 
-      <section className="grid gap-2 rounded-2xl bg-white p-4 ">
+      <section className="grid gap-2 rounded-2xl bg-white p-4">
         <h2 className="text-lg font-bold">Mes envois</h2>
         {myMedia.length === 0 ? (
           <p className="text-ink-600">Rien envoyé sur ce chantier pour l&apos;instant.</p>

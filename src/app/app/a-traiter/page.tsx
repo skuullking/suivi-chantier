@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { EmptyState, PageHeader } from "@/components/app/page-header";
 import { toGridPhotos } from "@/components/app/photo-data";
 import { PhotoGrid } from "@/components/app/photo-grid";
-import { formatDateTime, formatDayLong } from "@/lib/format";
+import { capitalizeFirst, formatDateTime, formatDayLong } from "@/lib/format";
 import { DOCUMENT_TYPE_LABELS } from "@/lib/labels";
 import { requireManager } from "@/server/auth/context";
 import { db } from "@/server/db";
@@ -11,6 +11,7 @@ import { documentUrls } from "@/server/services/documents";
 import { can } from "@/server/permissions/can";
 import { listInbox } from "@/server/services/inbox";
 import { mediaUrls, pendingPhotos } from "@/server/services/media";
+import { siteStepOptions } from "@/server/services/sites";
 import { listDraftSummaries } from "@/server/services/summaries";
 import { InboxItemCard, SummaryCard } from "./inbox-cards";
 
@@ -19,31 +20,17 @@ export const metadata: Metadata = { title: "À traiter" };
 export default async function InboxPage() {
   const ctx = await requireManager();
   const canValidate = can(ctx.actor, "media.validate", { organizationId: ctx.organizationId });
-  const [photos, items, summaries, sites, clients] = await Promise.all([
+  const [photos, items, summaries, siteOptions, clients] = await Promise.all([
     canValidate ? pendingPhotos(ctx) : Promise.resolve([]),
     listInbox(ctx),
     listDraftSummaries(ctx),
-    db.site.findMany({
-      where: { organizationId: ctx.organizationId, status: { notIn: ["ARCHIVED"] } },
-      select: {
-        id: true,
-        title: true,
-        code: true,
-        steps: { select: { id: true, title: true }, orderBy: { order: "asc" } },
-      },
-      orderBy: { title: "asc" },
-    }),
+    siteStepOptions(ctx),
     db.client.findMany({
       where: { organizationId: ctx.organizationId, archivedAt: null, anonymizedAt: null },
       select: { id: true, name: true },
       orderBy: { name: "asc" },
     }),
   ]);
-  const siteOptions = sites.map((s) => ({
-    id: s.id,
-    label: `${s.title} (${s.code})`,
-    steps: s.steps.map((st) => ({ id: st.id, label: st.title })),
-  }));
   const total = photos.length + items.length + summaries.length;
 
   return (
@@ -73,7 +60,7 @@ export default async function InboxPage() {
                   id: s.id,
                   siteId: s.site.id,
                   siteTitle: s.site.title,
-                  dateLabel: formatDayLong(s.date),
+                  dateLabel: capitalizeFirst(formatDayLong(s.date)),
                   text: s.editedText ?? s.generatedText,
                   clientEmail: s.site.client.consentCommunications ? (s.site.client.emails[0] ?? null) : null,
                 }}
@@ -153,7 +140,7 @@ export default async function InboxPage() {
           ) : photos.length === 0 ? (
             <EmptyState icon={FileText} title="Aucune photo à valider" description="Tout est à jour." />
           ) : (
-            <PhotoGrid photos={toGridPhotos(photos, true)} canValidate />
+            <PhotoGrid photos={toGridPhotos(photos, true)} canValidate moveTargets={siteOptions} />
           )}
         </section>
       </div>

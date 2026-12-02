@@ -17,6 +17,7 @@ export type SiteEventType =
   | "media.added"
   | "media.validated"
   | "worker.arrived"
+  | "worker.finished"
   | "summary.sent"
   | "portal.remark"
   | "portal.link";
@@ -74,6 +75,8 @@ export function describeEvent(type: string, payload: unknown): string {
       return `a validé ${p.count ?? 1} photo(s)`;
     case "worker.arrived":
       return "est arrivé sur le chantier";
+    case "worker.finished":
+      return "a terminé sa journée sur le chantier";
     case "summary.sent":
       return "a envoyé le résumé du jour au client";
     case "portal.remark":
