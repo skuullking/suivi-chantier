@@ -15,6 +15,10 @@ const envSchema = z.object({
     .default("postgresql://chantierlink:chantierlink@localhost:5433/chantierlink"),
   LOG_LEVEL: z.enum(["fatal", "error", "warn", "info", "debug", "trace", "silent"]).default("info"),
   ENABLE_DEV_TOOLS: bool,
+  SIGN_UP_ENABLED: z
+    .enum(["true", "false", "1", "0"])
+    .default("true")
+    .transform((v) => v === "true" || v === "1"),
   JOBS_MODE: z.enum(["inline", "queue"]).default("inline"),
   WORKER_POLL_INTERVAL_SECONDS: z.coerce.number().min(0.5).default(2),
 
@@ -29,7 +33,7 @@ const envSchema = z.object({
   MAX_UPLOAD_MB: z.coerce.number().int().positive().default(25),
 
   MAIL_DRIVER: z.enum(["dev", "console", "smtp"]).default("dev"),
-  MAIL_FROM: z.string().default("ChantierLink <no-reply@chantierlink.local>"),
+  MAIL_FROM: z.string().default("Ouvrivo <no-reply@chantierlink.local>"),
   SMTP_HOST: z.string().default("localhost"),
   SMTP_PORT: z.coerce.number().int().default(1025),
   SMTP_SECURE: bool,

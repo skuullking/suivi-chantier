@@ -126,7 +126,7 @@ function Brand({ organizationName }: { organizationName: string }) {
       <LogoMark className="size-8" />
       <span className="min-w-0">
         <span className="font-heading block text-[1.15rem] leading-tight font-extrabold tracking-[-0.03em]">
-          chantierlink
+          ouvrivo
         </span>
         <span className="text-sidebar-foreground block truncate text-xs">{organizationName}</span>
       </span>

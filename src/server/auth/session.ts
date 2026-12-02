@@ -1,4 +1,4 @@
-import { db } from "@/server/db";
+import { db, type Tx } from "@/server/db";
 import { sitesRequest } from "@/server/sites-runtime";
 import { generateToken, hashToken } from "./tokens";
 
@@ -8,10 +8,15 @@ const RENEW_THRESHOLD_MS = 15 * 24 * 60 * 60 * 1000;
 
 export type SessionMeta = { ip?: string | null; userAgent?: string | null };
 
-export async function createSession(userId: string, organizationId: string, meta: SessionMeta = {}) {
+export async function createSession(
+  userId: string,
+  organizationId: string,
+  meta: SessionMeta = {},
+  client: Pick<Tx, "session"> = db,
+) {
   const token = generateToken();
   const expiresAt = new Date(Date.now() + SESSION_TTL_MS);
-  await db.session.create({
+  await client.session.create({
     data: {
       id: hashToken(token),
       userId,
@@ -105,9 +110,7 @@ export async function resolveSession(token: string): Promise<ResolvedSession | n
   const now = Date.now();
   const expiresAt = row.expiresAt;
   if (expiresAt.getTime() <= now) {
-    await maintainSession(() =>
-      db.session.deleteMany({ where: { id, expiresAt: { lte: new Date(now) } } }),
-    );
+    await maintainSession(() => db.session.deleteMany({ where: { id, expiresAt: { lte: new Date(now) } } }));
     return null;
   }
   if (expiresAt.getTime() - now < RENEW_THRESHOLD_MS) {

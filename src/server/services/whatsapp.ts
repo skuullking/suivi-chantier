@@ -111,7 +111,7 @@ export async function receiveWhatsAppPayload(payload: WaPayload) {
 // ───────────── Processing ─────────────
 
 const UNKNOWN_REPLY =
-  "Bonjour ! Ce numéro n'est pas encore reconnu par ChantierLink. Demandez à votre responsable d'ajouter votre numéro dans l'équipe, puis renvoyez votre message.";
+  "Bonjour ! Ce numéro n'est pas encore reconnu par Ouvrivo. Demandez à votre responsable d'ajouter votre numéro dans l'équipe, puis renvoyez votre message.";
 
 async function reply(to: string, text: string, organizationId: string | null) {
   try {

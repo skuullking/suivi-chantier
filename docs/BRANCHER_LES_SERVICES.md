@@ -23,7 +23,7 @@ WHATSAPP_VERIFY_TOKEN=<chaîne au choix>
 WHATSAPP_BUSINESS_NUMBER=+33612345678
 ```
 
-4. Dans ChantierLink : Équipe › « Associer un numéro WhatsApp » pour chaque ouvrier. Un numéro inconnu reçoit une
+4. Dans Ouvrivo : Équipe › « Associer un numéro WhatsApp » pour chaque ouvrier. Un numéro inconnu reçoit une
    réponse polie et son message est ignoré.
 
 > Hors fenêtre de 24 h après le dernier message de l'ouvrier, Meta impose des modèles de messages approuvés pour

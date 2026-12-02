@@ -42,10 +42,7 @@ async function ExpiredPage({ organizationId }: { organizationId: string | null }
     : null;
   return (
     <Shell>
-      <div
-        className="glass-panel rounded-3xl p-6 text-center"
-        data-testid="portal-expired"
-      >
+      <div className="glass-panel rounded-3xl p-6 text-center" data-testid="portal-expired">
         <LogoMark className="mx-auto mb-4 size-10" />
         <h1 className="text-2xl font-bold">Ce lien n&apos;est plus valide</h1>
         <p className="text-ink-600 mt-2">
@@ -145,7 +142,7 @@ export default async function ClientPortalPage({
           <p className="label-mono text-ink-300 min-w-0 truncate">{org.name}</p>
         </div>
         <div>
-          <p className="mb-2 text-sm font-medium text-ink-300">Suivi de votre chantier</p>
+          <p className="text-ink-300 mb-2 text-sm font-medium">Suivi de votre chantier</p>
           <h1 className="text-3xl leading-tight font-extrabold sm:text-4xl">{site.title}</h1>
           <p className="text-ink-300 mt-2 text-sm">{site.address}</p>
         </div>
@@ -183,7 +180,11 @@ export default async function ClientPortalPage({
           ["actualites", "Journal et photos"],
           ["remarque", "Laisser une remarque"],
         ].map(([id, label]) => (
-          <a key={id} href={`#${id}`} className="flex min-h-11 items-center rounded-xl px-3 text-sm font-semibold hover:bg-accent">
+          <a
+            key={id}
+            href={`#${id}`}
+            className="hover:bg-accent flex min-h-11 items-center rounded-xl px-3 text-sm font-semibold"
+          >
             {label}
           </a>
         ))}
@@ -304,16 +305,48 @@ export default async function ClientPortalPage({
         </section>
       ) : null}
 
-      <section id="remarque" className="mb-4 rounded-2xl border border-ink-200 bg-white p-5" aria-labelledby="remark-title">
-        <h2 id="remark-title" className="text-xl font-bold">Laisser une remarque</h2>
-        <p className="mt-1 text-ink-600">Votre message apparaîtra dans le journal du chantier, côté équipe.</p>
-        {remarque === "envoyee" && <p role="status" className="mt-3 font-semibold text-emerald-800">Votre remarque a été transmise.</p>}
-        {remarque === "limite" && <p role="alert" className="mt-3 text-red-800">Trop d’envois. Réessayez dans quelques minutes.</p>}
-        {remarque === "invalide" && <p role="alert" className="mt-3 text-red-800">Écrivez un message de 1 à 1 000 caractères.</p>}
+      <section
+        id="remarque"
+        className="border-ink-200 mb-4 rounded-2xl border bg-white p-5"
+        aria-labelledby="remark-title"
+      >
+        <h2 id="remark-title" className="text-xl font-bold">
+          Laisser une remarque
+        </h2>
+        <p className="text-ink-600 mt-1">
+          Votre message apparaîtra dans le journal du chantier, côté équipe.
+        </p>
+        {remarque === "envoyee" && (
+          <p role="status" className="mt-3 font-semibold text-emerald-800">
+            Votre remarque a été transmise.
+          </p>
+        )}
+        {remarque === "limite" && (
+          <p role="alert" className="mt-3 text-red-800">
+            Trop d’envois. Réessayez dans quelques minutes.
+          </p>
+        )}
+        {remarque === "invalide" && (
+          <p role="alert" className="mt-3 text-red-800">
+            Écrivez un message de 1 à 1 000 caractères.
+          </p>
+        )}
         <form action={sendRemark} className="mt-4 grid gap-2">
-          <label htmlFor="remark-message" className="font-semibold">Votre message</label>
-          <textarea id="remark-message" name="message" rows={4} required maxLength={1000} className="rounded-lg border border-ink-300 p-3" />
-          <button type="submit" className="glass-primary min-h-12 justify-self-start rounded-xl border px-4 font-bold text-ink-900">
+          <label htmlFor="remark-message" className="font-semibold">
+            Votre message
+          </label>
+          <textarea
+            id="remark-message"
+            name="message"
+            rows={4}
+            required
+            maxLength={1000}
+            className="border-ink-300 rounded-lg border p-3"
+          />
+          <button
+            type="submit"
+            className="glass-primary text-ink-900 min-h-12 justify-self-start rounded-xl border px-4 font-bold"
+          >
             Envoyer la remarque
           </button>
         </form>
@@ -353,7 +386,7 @@ export default async function ClientPortalPage({
         </div>
       </section>
       <p className="label-mono text-ink-600 mt-6 text-center">
-        Espace de suivi fourni par {org.name} avec ChantierLink. Ce lien est personnel.
+        Espace de suivi fourni par {org.name} avec Ouvrivo. Ce lien est personnel.
       </p>
     </Shell>
   );

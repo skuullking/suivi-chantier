@@ -39,7 +39,7 @@ export function Logo({
   return (
     <Link
       href={href}
-      aria-label="ChantierLink"
+      aria-label="Ouvrivo"
       className={cn(
         "font-heading inline-flex items-center gap-2.5 text-[1.3rem] font-extrabold tracking-[-0.03em]",
         tone === "light" ? "text-white" : "text-ink-900",
@@ -47,7 +47,7 @@ export function Logo({
       )}
     >
       <LogoMark />
-      <span aria-hidden>chantierlink</span>
+      <span aria-hidden>ouvrivo</span>
     </Link>
   );
 }

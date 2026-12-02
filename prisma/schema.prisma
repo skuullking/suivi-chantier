@@ -1,4 +1,4 @@
-// ChantierLink — data model.
+// Ouvrivo — data model.
 // Every business table carries `organizationId` (strict multi-tenancy, enforced server-side in services).
 
 generator client {

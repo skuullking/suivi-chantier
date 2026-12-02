@@ -40,7 +40,7 @@ export function AcceptInvitationForm({
         name="password"
         type="password"
         label={existingUser ? "Votre mot de passe actuel" : "Choisissez un mot de passe"}
-        hint={existingUser ? "Vous avez déjà un compte ChantierLink." : "10 caractères minimum."}
+        hint={existingUser ? "Vous avez déjà un compte Ouvrivo." : "10 caractères minimum."}
         autoComplete={existingUser ? "current-password" : "new-password"}
         required
         errors={state.fieldErrors?.password}

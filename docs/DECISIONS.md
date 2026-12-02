@@ -1,6 +1,12 @@
 # Journal des décisions
 
-Format : date — décision — raison.
+## 2026-12-02 — Ouvrivo et inscription persistante
+
+- La marque publique devient **Ouvrivo** pour éviter la confusion avec un autre produit de suivi de chantier.
+- Les identifiants techniques existants (base, volumes, cookies, clés de chiffrement, migrations) restent
+  inchangés pour conserver les comptes, les sauvegardes et les liens déjà émis.
+- Le serveur crée le compte propriétaire et sa première session dans la même transaction PostgreSQL.
+  Format : date — décision — raison.
 
 ## 2026-11-22 — Cadrage initial
 

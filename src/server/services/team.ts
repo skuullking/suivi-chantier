@@ -92,14 +92,14 @@ export async function createInvitation(
     title: `Invitation à rejoindre ${invitation.organization.name}`,
     paragraphs: [
       `Bonjour${input.name ? ` ${input.name}` : ""},`,
-      `${invitation.invitedBy?.name ?? "Votre entreprise"} vous invite à rejoindre ${invitation.organization.name} sur ChantierLink en tant que ${ROLE_LABELS[input.role].toLowerCase()}.`,
+      `${invitation.invitedBy?.name ?? "Votre entreprise"} vous invite à rejoindre ${invitation.organization.name} sur Ouvrivo en tant que ${ROLE_LABELS[input.role].toLowerCase()}.`,
       `Ce lien est valable ${INVITATION_TTL_DAYS} jours.`,
     ],
     cta: { label: "Accepter l'invitation", url },
   });
   await mailProvider().send({
     to: email,
-    subject: `Invitation à rejoindre ${invitation.organization.name} sur ChantierLink`,
+    subject: `Invitation à rejoindre ${invitation.organization.name} sur Ouvrivo`,
     text,
     html,
     organizationId: ctx.organizationId,

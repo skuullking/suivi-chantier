@@ -91,8 +91,8 @@ export async function deliverPendingNotifications(limit = 200) {
         const email = renderEmail({
           title: n.title,
           paragraphs: [`Bonjour ${n.user.name.split(" ")[0]},`, ...(n.body ? [n.body] : [])],
-          cta: { label: "Ouvrir ChantierLink", url },
-          footer: `${n.organization.name} · notification ChantierLink`,
+          cta: { label: "Ouvrir Ouvrivo", url },
+          footer: `${n.organization.name} · notification Ouvrivo`,
         });
         await mailProvider().send({
           to: n.user.email,

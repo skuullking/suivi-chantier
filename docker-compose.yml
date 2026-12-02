@@ -1,4 +1,4 @@
-# ChantierLink — complete stack (production-like), one command:
+# Ouvrivo — complete stack (production-like), one command:
 #   docker compose up -d --build
 # then open http://localhost (demo accounts: see README). E-mails sent: http://localhost:8025 (Mailpit).
 #
@@ -41,7 +41,7 @@ services:
     image: axllent/mailpit:v1.27
     restart: unless-stopped
     ports:
-      - "${MAILPIT_PORT:-8025}:8025"
+      - "127.0.0.1:${MAILPIT_PORT:-8025}:8025"
 
   migrate:
     build: .

@@ -2,8 +2,8 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "ChantierLink",
-    short_name: "ChantierLink",
+    name: "Ouvrivo",
+    short_name: "Ouvrivo",
     description: "Le dossier chantier des artisans : photos, vocaux, étapes et suivi client.",
     start_url: "/w",
     scope: "/",

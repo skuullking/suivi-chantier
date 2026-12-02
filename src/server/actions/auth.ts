@@ -18,10 +18,11 @@ import {
   SESSION_COOKIE,
   sessionCookieOptions,
 } from "@/server/auth/session";
+import { env } from "@/server/env";
 import { consumeRateLimit } from "@/server/security/rate-limit";
 import { clientIpFromHeaders } from "@/server/security/request";
 import { authenticate, requestPasswordReset, resetPassword } from "@/server/services/auth";
-import { signUp } from "@/server/services/organizations";
+import { registerOwner } from "@/server/services/organizations";
 import { acceptInvitation } from "@/server/services/team";
 import { toActionError } from "./helpers";
 
@@ -41,14 +42,17 @@ export async function signUpAction(_prev: ActionState, formData: FormData): Prom
   const parsed = signUpSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return { ok: false, fieldErrors: zodFieldErrors(parsed.error), values };
 
-  const { ip } = await requestMeta();
-  const limit = await consumeRateLimit(`signup:${ip}`, 10, 3600);
-  if (!limit.allowed)
-    return { ok: false, error: "Trop d'inscriptions depuis cette connexion. Réessayez plus tard.", values };
-
   try {
-    const { user, organization } = await signUp(parsed.data, ip);
-    await startSession(user.id, organization.id);
+    if (!env().SIGN_UP_ENABLED) {
+      return { ok: false, error: "Les inscriptions sont temporairement fermées.", values };
+    }
+    const meta = await requestMeta();
+    const limit = await consumeRateLimit(`signup:${meta.ip}`, 10, 3600);
+    if (!limit.allowed) {
+      return { ok: false, error: "Trop d'inscriptions depuis cette connexion. Réessayez plus tard.", values };
+    }
+    const { session } = await registerOwner(parsed.data, meta);
+    (await cookies()).set(SESSION_COOKIE, session.token, sessionCookieOptions(session.expiresAt));
   } catch (error) {
     return toActionError(error, values);
   }

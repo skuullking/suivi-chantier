@@ -6,6 +6,7 @@ const email = z
   .string()
   .trim()
   .toLowerCase()
+  .max(254, { error: "Adresse e-mail trop longue." })
   .pipe(z.email({ error: "Adresse e-mail invalide." }));
 
 export const passwordSchema = z

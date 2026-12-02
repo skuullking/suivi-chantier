@@ -8,7 +8,7 @@ import { NetworkBadge } from "./network-badge";
 import { OfflineSync } from "./offline-sync";
 import { WorkerTabBar } from "./tab-bar";
 
-export const metadata: Metadata = { title: { default: "Terrain", template: "%s · ChantierLink" } };
+export const metadata: Metadata = { title: { default: "Terrain", template: "%s · Ouvrivo" } };
 export const viewport: Viewport = {
   themeColor: "#edf4ff",
   width: "device-width",
@@ -44,10 +44,7 @@ export default async function WorkerLayout({ children }: { children: React.React
         </Link>
         <NetworkBadge />
         {ctx.role !== "WORKER" ? (
-          <Link
-            href="/app"
-            className="glass-panel ml-auto rounded-full px-3 py-1.5 text-sm font-semibold"
-          >
+          <Link href="/app" className="glass-panel ml-auto rounded-full px-3 py-1.5 text-sm font-semibold">
             Bureau
           </Link>
         ) : null}

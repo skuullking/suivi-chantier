@@ -1,4 +1,4 @@
-/* ChantierLink — service worker (hand-written, no build step).
+/* Ouvrivo — service worker (hand-written, no build step).
  * - Worker pages (/w…) : network first, cached copy when offline (the day is pre-cached at opening).
  * - Static assets (/_next/static, icons) : cache first.
  * - API and uploads are never cached : the offline queue lives in IndexedDB (page side).
@@ -120,7 +120,7 @@ self.addEventListener("sync", (event) => {
 });
 
 self.addEventListener("push", (event) => {
-  let payload = { title: "ChantierLink", body: "", url: "/" };
+  let payload = { title: "Ouvrivo", body: "", url: "/" };
   try {
     payload = { ...payload, ...event.data.json() };
   } catch {

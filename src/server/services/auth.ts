@@ -40,7 +40,7 @@ export async function requestPasswordReset(email: string, ip?: string | null) {
     title: "Réinitialisation de votre mot de passe",
     paragraphs: [
       `Bonjour ${user.name},`,
-      "Vous avez demandé à réinitialiser votre mot de passe ChantierLink. Ce lien est valable 1 heure.",
+      "Vous avez demandé à réinitialiser votre mot de passe Ouvrivo. Ce lien est valable 1 heure.",
       "Si vous n'êtes pas à l'origine de cette demande, ignorez simplement cet e-mail.",
     ],
     cta: { label: "Choisir un nouveau mot de passe", url },
