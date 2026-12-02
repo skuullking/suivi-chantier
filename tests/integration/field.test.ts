@@ -20,6 +20,7 @@ import {
 } from "@/server/services/portal";
 import { createSite } from "@/server/services/sites";
 import { uploadDocuments } from "@/server/services/documents";
+import { arriveOnSite, workerSite } from "@/server/services/worker";
 import { addMember, contextFor, createOrganization } from "./helpers";
 
 async function jpeg(withExif = false) {
@@ -238,5 +239,18 @@ describe("client portal", () => {
     expect((await resolvePortalToken("../../etc/passwd")).status).toBe("expired");
     const regenerated = await createPortalLink(a.ownerCtx, site.id, { replace: true });
     expect((await resolvePortalToken(regenerated.token)).status).toBe("ok");
+  });
+});
+
+describe("J'arrive", () => {
+  it("is shown on the site screen once tapped and notifies the office only once", async () => {
+    const { a, worker, site } = await setup();
+    expect((await workerSite(worker.ctx, site.id)).arrivedAt).toBeNull();
+    const first = await arriveOnSite(worker.ctx, site.id);
+    const second = await arriveOnSite(worker.ctx, site.id);
+    expect(Math.abs(second.arrivedAt.getTime() - first.arrivedAt.getTime())).toBeLessThan(5_000);
+    expect((await workerSite(worker.ctx, site.id)).arrivedAt?.getTime()).toBe(second.arrivedAt.getTime());
+    expect(await db.siteEvent.count({ where: { siteId: site.id, type: "worker.arrived" } })).toBe(1);
+    expect(await db.notification.count({ where: { userId: a.owner.id, type: "site.started" } })).toBe(1);
   });
 });
