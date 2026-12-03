@@ -228,7 +228,7 @@ conteneur LXC avec l'option « nesting » pour Docker.
    S3_SECRET_ACCESS_KEY=<même mot de passe que MINIO_ROOT_PASSWORD>
    ENABLE_DEV_TOOLS=false
    SEED_DEMO=false
-   SIGN_UP_ENABLED=true                           # false pour fermer l’inscription publique
+   SIGN_UP_ENABLED=false                          # obligatoire pendant le pilote
    MAIL_FROM=Ouvrivo <no-reply@mon-entreprise.fr>
    MAIL_DRIVER=smtp                                # + SMTP_HOST / SMTP_PORT / SMTP_USER / SMTP_PASSWORD
    ```
@@ -236,14 +236,12 @@ conteneur LXC avec l'option « nesting » pour Docker.
    Le nom de domaine doit pointer vers l'adresse IP publique de la machine (ports 80 et 443 ouverts / redirigés).
    Pour un stockage S3 externe (Scaleway, OVH…), renseignez `S3_ENDPOINT`, `S3_BUCKET`, clés et région.
 
-3. **Démarrer** : `docker compose up -d --build` puis `docker compose ps` (tous les services « healthy »).
-   Vérifiez `curl --fail https://<domaine>/api/health`, puis créez votre compte sur
-   `https://<domaine>/inscription` et reconnectez-vous sur `/connexion` pour vérifier la persistance.
-   PostgreSQL et MinIO ne sont pas publiés sur Internet par cette pile ; Mailpit n’écoute que sur la boucle
-   locale de l’hôte. Utilisez un vrai SMTP pour les invitations et les réinitialisations de mot de passe.
-   L’inscription ne vérifie pas encore la propriété de l’adresse e-mail.
+3. **Activer le garde-fou pilote et démarrer** : suivez la [liste de contrôle pilote](docs/PILOTE.md).
+   Une configuration incomplète bloque le lancement avant les migrations. PostgreSQL et MinIO ne sont pas
+   publiés sur Internet. Mailpit n’est pas démarré par la configuration pilote.
 
-4. **Mettre à jour** : `git pull && docker compose up -d --build` (les migrations s'appliquent automatiquement).
+4. **Mettre à jour** : sauvegardez d’abord, puis `git pull` et relancez la même commande Docker que pour le
+   pilote. Les migrations s’appliquent après validation des paramètres.
 
 5. **Durcissement** : `ENABLE_DEV_TOOLS=false`, secrets forts et uniques, pare-feu (seuls 80/443 et SSH ouverts),
    mises à jour système automatiques, sauvegardes quotidiennes copiées hors de la machine (voir ci-dessous).
@@ -262,8 +260,10 @@ PostgreSQL) et tous les fichiers (disque ou S3). Rotation : seules les `BACKUP_K
 Planification (cron sur l'hôte) : `30 2 * * * cd /opt/chantierlink && ./scripts/backup.sh >> backups/backup.log 2>&1`.
 Copiez ensuite le dossier `backups/` hors de la machine (rclone vers un stockage S3, NAS, sauvegarde Proxmox…).
 
-Procédure testée : sauvegarde → suppression de données et d'un fichier → restauration → données, index de recherche et
-fichiers retrouvés. Pensez à tester régulièrement une restauration sur une machine de test.
+Avant un pilote, lancez `./scripts/rehearse-restore.sh <archive.tar.gz>` : la commande restaure dans un nouveau
+projet Docker isolé et relit les tables et fichiers, sans toucher à la production. Utilisez une archive de
+confiance et le même commit qu'à la sauvegarde. La [liste de contrôle pilote](docs/PILOTE.md) détaille les
+précautions et la procédure de récupération.
 
 ## 9. Brancher les vrais services
 
@@ -276,4 +276,5 @@ Voir **[docs/BRANCHER_LES_SERVICES.md](docs/BRANCHER_LES_SERVICES.md)** : WhatsA
 - [docs/PROGRESS.md](docs/PROGRESS.md) — avancement par phase
 - [docs/DECISIONS.md](docs/DECISIONS.md) — journal des choix techniques
 - [docs/RGPD.md](docs/RGPD.md) — registre des traitements et fonctionnement RGPD
+- [docs/PILOTE.md](docs/PILOTE.md) — lancement, HTTPS, sauvegarde et vérification avant pilote
 - [docs/BRANCHER_LES_SERVICES.md](docs/BRANCHER_LES_SERVICES.md) — services réels

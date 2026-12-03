@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { billing } from "@/server/adapters/billing";
+import { billingActionsEnabled } from "@/server/env";
 import { logger } from "@/server/logger";
 import { applyBillingEvent } from "@/server/services/billing";
 
@@ -7,7 +8,8 @@ export const dynamic = "force-dynamic";
 
 /** Stripe webhook (signature checked with STRIPE_WEBHOOK_SECRET). */
 export async function POST(request: Request) {
-  if (billing().name !== "stripe") return new Response("Billing provider is not Stripe", { status: 404 });
+  if (!billingActionsEnabled() || billing().name !== "stripe")
+    return new Response("Billing provider is not Stripe", { status: 404 });
   const raw = await request.text();
   let event;
   try {

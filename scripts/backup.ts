@@ -9,7 +9,7 @@
  */
 import "dotenv/config";
 import { execFileSync } from "node:child_process";
-import { mkdtemp, mkdir, readdir, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, mkdir, readdir, rename, rm, writeFile } from "node:fs/promises";
 import { createWriteStream } from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -20,10 +20,12 @@ import { storage } from "@/server/adapters/storage";
 const BATCH = 2000;
 
 async function main() {
+  process.umask(0o077); // Archives contain tenant data; never make them world-readable.
   const url =
     process.env.DATABASE_URL ?? "postgresql://chantierlink:chantierlink@localhost:5433/chantierlink";
   const outDir = path.resolve(process.env.BACKUP_DIR ?? "backups");
   const keep = Number(process.env.BACKUP_KEEP ?? 14);
+  if (!Number.isSafeInteger(keep) || keep < 1) throw new Error("BACKUP_KEEP doit être un entier positif.");
   const stamp = new Date().toISOString().replace(/[-:]/g, "").replace("T", "-").slice(0, 15);
   const work = await mkdtemp(path.join(os.tmpdir(), "chantierlink-backup-"));
   const client = new pg.Client({ connectionString: url });
@@ -44,10 +46,10 @@ async function main() {
       let offset = 0;
       counts[table] = 0;
       for (;;) {
-        const { rows } = await client.query<{ row: unknown }>(
-          `SELECT row_to_json(t) AS row FROM "${table}" t ORDER BY t.ctid LIMIT ${BATCH} OFFSET ${offset}`,
+        const { rows } = await client.query<{ row: string }>(
+          `SELECT row_to_json(t)::text AS row FROM "${table}" t ORDER BY t.ctid LIMIT ${BATCH} OFFSET ${offset}`,
         );
-        for (const r of rows) file.write(`${JSON.stringify(r.row)}\n`);
+        for (const r of rows) file.write(`${r.row}\n`);
         counts[table] += rows.length;
         if (rows.length < BATCH) break;
         offset += BATCH;
@@ -81,10 +83,16 @@ async function main() {
     const archive = path.join(outDir, `chantierlink-${stamp}.tar.gz`);
     // tar is available on Linux, macOS and Windows 10+.
     // Relative paths: GNU tar would read "C:\…" as a remote host.
-    execFileSync("tar", ["-czf", path.relative(work, archive).split(path.sep).join("/"), "."], {
-      cwd: work,
-      stdio: "inherit",
-    });
+    const partial = `${archive}.incomplete-${process.pid}`;
+    try {
+      execFileSync("tar", ["-czf", path.relative(work, partial).split(path.sep).join("/"), "."], {
+        cwd: work,
+        stdio: "inherit",
+      });
+      await rename(partial, archive);
+    } finally {
+      await rm(partial, { force: true });
+    }
     console.log(
       `✔ Sauvegarde : ${archive} (${Object.values(counts).reduce((a, b) => a + b, 0)} lignes, ${files} fichiers)`,
     );

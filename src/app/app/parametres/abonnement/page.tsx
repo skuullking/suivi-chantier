@@ -91,17 +91,21 @@ export default async function SubscriptionPage({
                 label="Stockage utilisé"
               />
             </div>
-            <div className="flex flex-wrap gap-2">
-              <PortalButton />
-              {o.provider === "mock" && o.status === "ACTIVE" ? <CancelMockButton /> : null}
-            </div>
-            <p className="text-muted-foreground text-xs">
-              Paiement{" "}
-              {o.provider === "stripe"
-                ? "sécurisé par Stripe"
-                : "simulé (aucun prélèvement : BILLING_PROVIDER=mock)"}
-              .
-            </p>
+            {o.provider ? (
+              <>
+                <div className="flex flex-wrap gap-2">
+                  <PortalButton />
+                  {o.provider === "mock" && o.status === "ACTIVE" ? <CancelMockButton /> : null}
+                </div>
+                <p className="text-muted-foreground text-xs">
+                  Paiement{" "}
+                  {o.provider === "stripe"
+                    ? "sécurisé par Stripe"
+                    : "simulé (aucun prélèvement : BILLING_PROVIDER=mock)"}
+                  .
+                </p>
+              </>
+            ) : null}
           </CardContent>
         </Card>
       </div>
@@ -135,9 +139,9 @@ export default async function SubscriptionPage({
                 </ul>
                 {current ? (
                   <p className="text-signal-700 font-semibold">Votre formule actuelle</p>
-                ) : (
+                ) : o.provider ? (
                   <ChoosePlanButton plan={p.id} label={`Choisir ${p.name}`} />
-                )}
+                ) : null}
               </CardContent>
             </Card>
           );

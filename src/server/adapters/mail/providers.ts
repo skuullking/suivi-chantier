@@ -57,6 +57,7 @@ export class SmtpMailProvider implements MailProvider {
       host: e.SMTP_HOST,
       port: e.SMTP_PORT,
       secure: e.SMTP_SECURE,
+      requireTLS: e.PILOT_MODE && !e.SMTP_SECURE,
       auth: e.SMTP_USER ? { user: e.SMTP_USER, pass: e.SMTP_PASSWORD ?? "" } : undefined,
     });
   }

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { pilotConfigIssues } from "./pilot-config";
 
 const bool = z
   .enum(["true", "false", "1", "0", ""])
@@ -15,6 +16,7 @@ const envSchema = z.object({
     .default("postgresql://chantierlink:chantierlink@localhost:5433/chantierlink"),
   LOG_LEVEL: z.enum(["fatal", "error", "warn", "info", "debug", "trace", "silent"]).default("info"),
   ENABLE_DEV_TOOLS: bool,
+  PILOT_MODE: bool,
   SIGN_UP_ENABLED: z
     .enum(["true", "false", "1", "0"])
     .default("true")
@@ -92,6 +94,10 @@ export function env(): Env {
       const details = parsed.error.issues.map((i) => `  - ${i.path.join(".")}: ${i.message}`).join("\n");
       throw new Error(`Variables d'environnement invalides :\n${details}`);
     }
+    if (parsed.data.PILOT_MODE) {
+      const issues = pilotConfigIssues(parsed.data, process.env);
+      if (issues.length) throw new Error(`Configuration pilote refusée :\n- ${issues.join("\n- ")}`);
+    }
     cached = parsed.data;
   }
   return cached;
@@ -112,6 +118,12 @@ export function appUrl(path = "") {
 }
 
 /** For tests only. */
+/** Demo billing remains available outside the pilot; no payment actions when the pilot disables billing. */
+export function billingActionsEnabled() {
+  const config = env();
+  return !config.PILOT_MODE || config.BILLING_ENABLED;
+}
+
 export function resetEnvCache() {
   cached = undefined;
 }
