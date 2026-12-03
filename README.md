@@ -57,6 +57,15 @@ Les autres services (mail, OCR, transcription, IA, paiement) se configurent sép
 
 ---
 
+## API de devis et signature simple
+
+Le serveur gère les brouillons, les lots, la TVA par taux, les versions de devis, le PDF exact émis et une preuve privée
+quand le client accepte. Le [contrat d’API pour brancher l’interface](docs/DEVIS-API.md) donne les routes, les champs
+et le parcours de signature sans compte. L’éditeur et la page de signature restent à intégrer : aucune communication ni
+aucun paiement n’est déclenché par le serveur de devis.
+
+---
+
 ## Sommaire
 
 1. [Démarrage rapide sans Docker](#1-démarrage-rapide-sans-docker)

@@ -2,7 +2,8 @@
  * GDPR: data portability (organization / client exports), erasure (client anonymization or deletion,
  * account deletion), retention periods (automatic purge, off by default).
  */
-import { randomBytes } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
+import { Readable } from "node:stream";
 import { storage } from "@/server/adapters/storage";
 import type { ServiceContext } from "@/server/auth/context";
 import { verifyPassword } from "@/server/auth/password";
@@ -18,6 +19,78 @@ import { zipStream } from "./exports";
 const json = (value: unknown) =>
   JSON.stringify(value, (_k, v) => (typeof v === "bigint" ? v.toString() : v), 2);
 const safe = (name: string) => name.replace(/[^\p{L}\p{N}._ -]+/gu, "_").slice(0, 100);
+
+async function getQuoteExport(organizationId: string, clientId?: string) {
+  const where = { organizationId, ...(clientId === undefined ? {} : { clientId }) };
+  const quotes = await db.quote.findMany({
+    where,
+    orderBy: { id: "asc" },
+    select: {
+      id: true,
+      clientId: true,
+      siteId: true,
+      number: true,
+      status: true,
+      currentVersion: true,
+      createdAt: true,
+      updatedAt: true,
+      revisions: {
+        orderBy: { version: "asc" },
+        select: {
+          version: true,
+          content: true,
+          parties: true,
+          sentAt: true,
+          expiresAt: true,
+          refusedAt: true,
+          pdfSha256: true,
+          shareRevokedAt: true,
+          signature: {
+            select: {
+              signedAt: true,
+              signerName: true,
+              // The customer ZIP can be forwarded. Keep network evidence in the owner's export only.
+              signerIp: clientId === undefined,
+              consentText: true,
+              pdfSha256: true,
+            },
+          },
+        },
+      },
+    },
+  });
+  // Read each PDF only when the ZIP writer reaches it; never serialize private tokens or dump bytes in JSON.
+  const files = quotes.flatMap((quote) =>
+    quote.revisions.flatMap((revision) => {
+      if (!revision.pdfSha256) return [];
+      return [
+        {
+          name: `devis/${safe(quote.id)}/version-${revision.version}.pdf`,
+          stream: Readable.from(
+            (async function* () {
+              const issued = await db.quoteRevision.findFirstOrThrow({
+                where: {
+                  quoteId: quote.id,
+                  version: revision.version,
+                  pdfSha256: revision.pdfSha256,
+                  quote: where,
+                },
+                select: { pdf: true },
+              });
+              if (!issued.pdf) throw new Error("PDF de devis absent de l'export");
+              const pdf = Buffer.from(issued.pdf);
+              if (createHash("sha256").update(pdf).digest("hex") !== revision.pdfSha256) {
+                throw new Error("Empreinte invalide du PDF de devis");
+              }
+              yield pdf;
+            })(),
+          ),
+        },
+      ];
+    }),
+  );
+  return { quotes, files };
+}
 
 /** Complete export of the organization (JSON of every table + all files). Owner only. */
 export async function exportOrganization(ctx: ServiceContext) {
@@ -41,6 +114,7 @@ export async function exportOrganization(ctx: ServiceContext) {
     auditLogs,
     messages,
     templates,
+    quotes,
   ] = await Promise.all([
     db.organization.findUniqueOrThrow({ where: { id: ctx.organizationId }, include: { subscription: true } }),
     db.membership.findMany({
@@ -66,6 +140,7 @@ export async function exportOrganization(ctx: ServiceContext) {
     db.auditLog.findMany({ where }),
     db.messageLog.findMany({ where }),
     db.stepTemplate.findMany({ where, include: { items: true } }),
+    getQuoteExport(ctx.organizationId),
   ]);
   const data = {
     exportedAt: new Date().toISOString(),
@@ -86,6 +161,7 @@ export async function exportOrganization(ctx: ServiceContext) {
     auditLogs,
     messages,
     stepTemplates: templates,
+    quotes: quotes.quotes,
   };
   await audit({
     organizationId: ctx.organizationId,
@@ -103,6 +179,7 @@ export async function exportOrganization(ctx: ServiceContext) {
         content: "Export complet Ouvrivo : donnees.json (toutes les tables) et fichiers originaux.\n",
       },
       { name: "donnees.json", content: json(data) },
+      ...quotes.files,
       ...documents.map((d) => ({
         name: `fichiers/documents/${d.id}-${safe(d.originalName)}`,
         key: d.storageKey,
@@ -118,7 +195,7 @@ export async function exportOrganization(ctx: ServiceContext) {
 /** Everything about one client (right of access / portability). */
 export async function exportClient(ctx: ServiceContext, clientId: string) {
   const client = await loadClientFor(ctx, clientId, "client.view");
-  const [sites, documents, links] = await Promise.all([
+  const [sites, documents, links, quotes] = await Promise.all([
     db.site.findMany({
       where: { clientId, organizationId: ctx.organizationId },
       include: {
@@ -132,6 +209,7 @@ export async function exportClient(ctx: ServiceContext, clientId: string) {
       where: { site: { clientId }, organizationId: ctx.organizationId },
       omit: { tokenHash: true, tokenCiphertext: true },
     }),
+    getQuoteExport(ctx.organizationId, clientId),
   ]);
   await audit({
     organizationId: ctx.organizationId,
@@ -152,9 +230,11 @@ export async function exportClient(ctx: ServiceContext, clientId: string) {
           sites,
           documents: documents.map(({ ocrText: _o, ...d }) => d),
           portalLinks: links,
+          quotes: quotes.quotes,
         }),
       },
       ...documents.map((d) => ({ name: `documents/${safe(d.originalName)}`, key: d.storageKey })),
+      ...quotes.files,
     ]),
   };
 }
@@ -168,6 +248,13 @@ export async function anonymizeClient(ctx: ServiceContext, clientId: string) {
   if (client.anonymizedAt) return;
   const label = `Client anonymisé ${randomBytes(2).toString("hex").toUpperCase()}`;
   await db.$transaction(async (tx) => {
+    // Use the same lock order as signing: block stale lifecycle writes before revoking public revisions.
+    const quoteScope = { organizationId: ctx.organizationId, clientId };
+    await tx.quote.updateMany({ where: quoteScope, data: { lockVersion: { increment: 1 } } });
+    await tx.quoteRevision.updateMany({
+      where: { quote: quoteScope, shareTokenHash: { not: null }, shareRevokedAt: null },
+      data: { shareRevokedAt: new Date() },
+    });
     await tx.client.update({
       where: { id: clientId },
       data: {
