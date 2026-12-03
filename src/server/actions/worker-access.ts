@@ -72,7 +72,8 @@ export async function activateWorkerAction(_prev: ActionState, formData: FormDat
     cookieStore.set(SESSION_COOKIE, session.token, sessionCookieOptions(session.expiresAt));
     cookieStore.set(WORKER_DEVICE_COOKIE, device, {
       ...sessionCookieOptions(session.expiresAt),
-      path: "/terrain",
+      // Next may fetch the redirect target using cookies from the originating route.
+      // Keep this host-only cookie available when returning from /w/moi to /terrain.
       sameSite: "strict",
       expires: new Date(Date.now() + 180 * 24 * 60 * 60 * 1000),
     });
