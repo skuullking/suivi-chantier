@@ -44,6 +44,8 @@ const pdf = Buffer.from("%PDF-1.4\n%%EOF\n");
 const pdfSha256 = createHash("sha256").update(pdf).digest("hex");
 const signerIp = "203.0.113.12";
 
+let nextQuoteNumber = 0;
+
 async function signedQuote(organizationId: string, label: string, token: string) {
   const client = await db.client.create({
     data: { organizationId, name: label, emails: [], phones: [], addresses: [], tags: [] },
@@ -52,7 +54,7 @@ async function signedQuote(organizationId: string, label: string, token: string)
     data: {
       organizationId,
       clientId: client.id,
-      number: "DEV-2026-" + label,
+      number: `DEV-2026-${String(++nextQuoteNumber).padStart(4, "0")}`,
       status: "SIGNED",
       revisions: {
         create: {
