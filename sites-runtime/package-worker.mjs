@@ -28,10 +28,17 @@ await Promise.all(
 await Promise.all([
   cp(".open-next/assets", "dist/client", { recursive: true }),
   cp(".openai/hosting.json", "dist/.openai/hosting.json"),
-  writeFile("dist/server/wrangler.json", JSON.stringify({
-    ...config,
-    main: "index.js",
-    no_bundle: true,
-    assets: { ...config.assets, directory: "../client" },
-  }, null, 2) + "\n"),
+  writeFile(
+    "dist/server/wrangler.json",
+    JSON.stringify(
+      {
+        ...config,
+        main: "index.js",
+        no_bundle: true,
+        assets: { ...config.assets, directory: "../client" },
+      },
+      null,
+      2,
+    ) + "\n",
+  ),
 ]);

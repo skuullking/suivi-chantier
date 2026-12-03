@@ -20,7 +20,9 @@ function adaptSearch(sql) {
       /CREATE OR REPLACE FUNCTION (client|site|document)_search_vector_update\(\) RETURNS trigger LANGUAGE plpgsql AS \$\$\s*BEGIN\s*NEW\."searchVector" :=\s*([\s\S]+?);\s*RETURN NEW;\s*END \$\$;\s*CREATE TRIGGER \w+ BEFORE INSERT OR UPDATE ON "\w+"\s*FOR EACH ROW EXECUTE FUNCTION \w+\(\);/g,
       (_match, kind, expression) => {
         const [table, index] = triggers[kind];
-        const generated = expression.replaceAll("NEW.", "").replaceAll("array_to_string(", "search_array_text(");
+        const generated = expression
+          .replaceAll("NEW.", "")
+          .replaceAll("array_to_string(", "search_array_text(");
         return `ALTER TABLE "${table}" DROP COLUMN "searchVector";
 ALTER TABLE "${table}" ADD COLUMN "searchVector" tsvector GENERATED ALWAYS AS (${generated}) STORED;
 CREATE INDEX "${index}" ON "${table}" USING GIN ("searchVector");`;
@@ -33,12 +35,14 @@ for (const name of (await readdir("prisma/migrations")).sort()) {
   if (!/^\d+_/.test(name)) continue;
   let sql = await readFile(`prisma/migrations/${name}/migration.sql`, "utf8");
   if (sql.includes("CREATE EXTENSION IF NOT EXISTS unaccent;")) {
-    sql = adaptSearch(sql.replace(
-      "CREATE EXTENSION IF NOT EXISTS unaccent;",
-      () => `CREATE FUNCTION search_array_text(value text[], delimiter text) RETURNS text
+    sql = adaptSearch(
+      sql.replace(
+        "CREATE EXTENSION IF NOT EXISTS unaccent;",
+        () => `CREATE FUNCTION search_array_text(value text[], delimiter text) RETURNS text
         LANGUAGE sql IMMUTABLE STRICT AS $$ SELECT array_to_string(value, delimiter) $$;
       CREATE EXTENSION IF NOT EXISTS unaccent;`,
-    ));
+      ),
+    );
   }
   migrations.push({ name, sql });
 }

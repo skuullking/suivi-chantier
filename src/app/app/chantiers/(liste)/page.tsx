@@ -127,7 +127,9 @@ export default async function SitesPage({ searchParams }: { searchParams: Promis
             Filtrer
           </Button>
           <Button asChild variant="ghost">
-            <Link prefetch={false} href="/app/chantiers">Réinitialiser</Link>
+            <Link prefetch={false} href="/app/chantiers">
+              Réinitialiser
+            </Link>
           </Button>
           <div className="ml-auto flex gap-1" role="group" aria-label="Affichage">
             <Button asChild variant={table ? "ghost" : "secondary"} size="sm">
@@ -151,7 +153,9 @@ export default async function SitesPage({ searchParams }: { searchParams: Promis
           description="Créez votre premier chantier à partir d'un modèle d'étapes de votre métier."
           action={
             <Button asChild>
-              <Link prefetch={false} href="/app/chantiers/nouveau">Créer un chantier</Link>
+              <Link prefetch={false} href="/app/chantiers/nouveau">
+                Créer un chantier
+              </Link>
             </Button>
           }
         />
@@ -172,7 +176,11 @@ export default async function SitesPage({ searchParams }: { searchParams: Promis
               {sites.map((s) => (
                 <tr key={s.id} className="hover:bg-ink-50" data-testid="site-row">
                   <td className="px-4 py-3">
-                    <Link prefetch={false} href={`/app/chantiers/${s.id}`} className="font-semibold hover:underline">
+                    <Link
+                      prefetch={false}
+                      href={`/app/chantiers/${s.id}`}
+                      className="font-semibold hover:underline"
+                    >
                       {s.title}
                     </Link>
                     <p className="text-ink-600 font-mono text-xs">

@@ -11,7 +11,11 @@ export interface SitesObject {
 }
 
 interface SitesBucket {
-  put(key: string, body: ArrayBufferView, options: { httpMetadata: { contentType: string } }): Promise<unknown>;
+  put(
+    key: string,
+    body: ArrayBufferView,
+    options: { httpMetadata: { contentType: string } },
+  ): Promise<unknown>;
   get(key: string): Promise<SitesObject | null>;
   head(key: string): Promise<unknown>;
   delete(key: string | string[]): Promise<void>;
