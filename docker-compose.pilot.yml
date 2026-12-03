@@ -1,0 +1,14 @@
+# Use with: docker compose -f docker-compose.yml -f docker-compose.pilot.yml …
+services:
+  # app and worker require migrate to complete. Its preflight runs before any migration or seed.
+  migrate:
+    environment:
+      PILOT_MODE: "true"
+  app:
+    environment:
+      PILOT_MODE: "true"
+  worker:
+    environment:
+      PILOT_MODE: "true"
+  mailpit:
+    profiles: [demo]

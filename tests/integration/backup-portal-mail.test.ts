@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { mkdtemp, readdir, rm } from "node:fs/promises";
+import { mkdtemp, readdir, readFile, rm, stat, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -16,7 +16,6 @@ import { createSite } from "@/server/services/sites";
 import { addMember, createOrganization, lastMailLink } from "./helpers";
 
 const ROOT = path.resolve(__dirname, "../..");
-const TSX = path.join(ROOT, "node_modules", "tsx", "dist", "cli.mjs");
 
 let storageDir: string;
 let backupDir: string;
@@ -35,7 +34,7 @@ afterAll(async () => {
 });
 
 function runScript(script: string, args: string[] = []) {
-  return execFileSync(process.execPath, [TSX, script, ...args], {
+  return execFileSync(process.execPath, ["--import", "tsx", script, ...args], {
     cwd: ROOT,
     encoding: "utf8",
     stdio: "pipe",
@@ -73,6 +72,21 @@ describe("sauvegarde et restauration", () => {
     expect(out).toContain("Sauvegarde");
     const archives = (await readdir(backupDir)).filter((f) => f.endsWith(".tar.gz"));
     expect(archives).toHaveLength(1);
+    const archive = path.join(backupDir, archives[0]!);
+    if (process.platform !== "win32") expect((await stat(archive)).mode & 0o077).toBe(0);
+
+    // A bad table count must roll back, leaving the original production-like test data untouched.
+    const tampered = await mkdtemp(path.join(backupDir, "tampered-"));
+    execFileSync("tar", ["-xzf", archive], { cwd: tampered });
+    const manifestPath = path.join(tampered, "backup.json");
+    const manifest = JSON.parse(await readFile(manifestPath, "utf8")) as { tables: Record<string, number> };
+    manifest.tables.Site = (manifest.tables.Site ?? 0) + 1;
+    await writeFile(manifestPath, JSON.stringify(manifest));
+    const broken = path.join(backupDir, "broken.tar.gz");
+    execFileSync("tar", ["-czf", broken, "."], { cwd: tampered });
+    expect(() => runScript("scripts/restore.ts", [broken, "--yes", "--verify"])).toThrow(/table Site/);
+    expect(await db.site.findUnique({ where: { id: site.id } })).not.toBeNull();
+    expect(await storage().exists(doc.storageKey)).toBe(true);
 
     // Disaster: every row and every file is lost.
     await db.$executeRawUnsafe(`TRUNCATE "Organization", "User" RESTART IDENTITY CASCADE`);
@@ -80,7 +94,7 @@ describe("sauvegarde et restauration", () => {
     expect(await db.site.count()).toBe(0);
     expect(await storage().exists(doc.storageKey)).toBe(false);
 
-    runScript("scripts/restore.ts", [path.join(backupDir, archives[0]!), "--yes"]);
+    expect(runScript("scripts/restore.ts", [archive, "--yes", "--verify"])).toContain("relecture vérifiée");
 
     const restoredSite = await db.site.findUniqueOrThrow({
       where: { id: site.id },

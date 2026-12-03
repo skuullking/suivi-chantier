@@ -7,7 +7,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import type { Plan } from "@/generated/prisma/enums";
 import { billing } from "@/server/adapters/billing";
 import { requireOwner } from "@/server/auth/context";
-import { PLANS } from "@/server/services/plan-limits";
+import { billingEnabled, PLANS } from "@/server/services/plan-limits";
 import { ConfirmMockPayment } from "../billing-buttons";
 
 export const metadata: Metadata = { title: "Paiement (simulation)" };
@@ -19,7 +19,7 @@ export default async function MockCheckoutPage({
   searchParams: Promise<{ formule?: string }>;
 }) {
   await requireOwner();
-  if (billing().name !== "mock") notFound();
+  if (!billingEnabled() || billing().name !== "mock") notFound();
   const { formule } = await searchParams;
   const plan = PLANS[(formule as Plan) ?? "TEAM"];
   if (!plan) notFound();

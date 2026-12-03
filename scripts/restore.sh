@@ -12,7 +12,11 @@ fi
 printf "Toutes les données actuelles vont être remplacées par %s. Continuer ? [oui/non] " "$NAME"
 read -r answer
 [ "$answer" = "oui" ] || { echo "Annulé."; exit 1; }
-docker compose stop worker
-docker compose exec -T -u root app tsx scripts/restore.ts "backups/$NAME" --yes
-docker compose restart app worker
+docker compose stop app worker
+if ! docker compose run --rm --no-deps -T --user "$(id -u):$(id -g)" app \
+  tsx scripts/restore.ts "backups/$NAME" --yes --verify; then
+  echo "Échec : application et worker restent arrêtés. Vérifiez la cible avant de redémarrer." >&2
+  exit 1
+fi
+docker compose start app worker
 echo "Restauration terminée."

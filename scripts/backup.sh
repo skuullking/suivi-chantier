@@ -6,4 +6,4 @@
 set -eu
 cd "$(dirname "$0")/.."
 mkdir -p backups
-docker compose exec -T -u root -e BACKUP_DIR=/app/backups -e "BACKUP_KEEP=${BACKUP_KEEP:-14}" app tsx scripts/backup.ts
+docker compose exec -T -u "$(id -u):$(id -g)" -e BACKUP_DIR=/app/backups -e "BACKUP_KEEP=${BACKUP_KEEP:-14}" app tsx scripts/backup.ts

@@ -51,7 +51,7 @@ services:
       [
         "sh",
         "-c",
-        'prisma migrate deploy && if [ "$${SEED_DEMO}" = "true" ]; then tsx prisma/seed.ts --if-missing; fi',
+        'if [ "$${PILOT_MODE:-false}" = "true" ]; then tsx scripts/check-pilot-config.ts || exit 1; fi; prisma migrate deploy && if [ "$${SEED_DEMO}" = "true" ]; then tsx prisma/seed.ts --if-missing; fi',
       ]
     depends_on:
       postgres:
