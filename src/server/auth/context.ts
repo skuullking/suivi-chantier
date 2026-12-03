@@ -19,7 +19,7 @@ export type ServiceContext = {
 export type AuthContext = ServiceContext & {
   sessionId: string;
   role: Role;
-  user: { id: string; email: string; name: string; phone: string | null };
+  user: { id: string; email: string | null; name: string; phone: string | null };
   organization: {
     id: string;
     name: string;

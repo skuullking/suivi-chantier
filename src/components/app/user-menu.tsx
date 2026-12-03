@@ -23,7 +23,15 @@ export function initials(name: string) {
     .join("");
 }
 
-export function UserMenu({ name, email, roleLabel }: { name: string; email: string; roleLabel: string }) {
+export function UserMenu({
+  name,
+  email,
+  roleLabel,
+}: {
+  name: string;
+  email: string | null;
+  roleLabel: string;
+}) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>

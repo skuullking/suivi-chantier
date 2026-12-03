@@ -47,11 +47,7 @@ export function SyncStatus() {
 
   const total = uploads.length + actions.length;
   return (
-    <section
-      className="grid gap-3 rounded-2xl bg-white p-5 "
-      aria-live="polite"
-      data-testid="sync-status"
-    >
+    <section className="grid gap-3 rounded-2xl bg-white p-5" aria-live="polite" data-testid="sync-status">
       <div className="flex items-center gap-3">
         {online ? (
           <Wifi className="size-6 text-emerald-600" aria-hidden />

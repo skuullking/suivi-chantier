@@ -8,27 +8,29 @@ let counter = 0;
 
 export async function createOrganization(name = "Charpentes Test") {
   counter++;
+  const email = `patron${counter}-${Date.now()}@test.fr`;
   const { organization, user } = await signUp({
     organizationName: `${name} ${counter}`,
     trade: "CARPENTER",
     name: "Patron Test",
-    email: `patron${counter}-${Date.now()}@test.fr`,
+    email,
     password: "motdepasse-solide",
   });
-  return { organization, owner: user, ownerCtx: contextFor(user.id, organization.id, "OWNER") };
+  return { organization, owner: { ...user, email }, ownerCtx: contextFor(user.id, organization.id, "OWNER") };
 }
 
 export async function addMember(organizationId: string, role: Role, name = "Membre") {
   counter++;
+  const email = `membre${counter}-${Date.now()}@test.fr`;
   const user = await db.user.create({
     data: {
-      email: `membre${counter}-${Date.now()}@test.fr`,
+      email,
       name: `${name} ${counter}`,
       passwordHash: await hashPassword("motdepasse-solide"),
     },
   });
   await db.membership.create({ data: { userId: user.id, organizationId, role } });
-  return { user, ctx: contextFor(user.id, organizationId, role) };
+  return { user: { ...user, email }, ctx: contextFor(user.id, organizationId, role) };
 }
 
 export function contextFor(

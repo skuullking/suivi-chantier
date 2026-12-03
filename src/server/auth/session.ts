@@ -3,6 +3,7 @@ import { sitesRequest } from "@/server/sites-runtime";
 import { generateToken, hashToken } from "./tokens";
 
 export const SESSION_COOKIE = "cl_session";
+export const WORKER_PIN_TTL_MS = 90 * 24 * 60 * 60 * 1000;
 const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 const RENEW_THRESHOLD_MS = 15 * 24 * 60 * 60 * 1000;
 
@@ -13,15 +14,17 @@ export async function createSession(
   organizationId: string,
   meta: SessionMeta = {},
   client: Pick<Tx, "session"> = db,
+  workerPin = false,
 ) {
   const token = generateToken();
-  const expiresAt = new Date(Date.now() + SESSION_TTL_MS);
+  const expiresAt = new Date(Date.now() + (workerPin ? WORKER_PIN_TTL_MS : SESSION_TTL_MS));
   await client.session.create({
     data: {
       id: hashToken(token),
       userId,
       organizationId,
       expiresAt,
+      workerPin,
       ip: meta.ip ?? null,
       userAgent: meta.userAgent?.slice(0, 300) ?? null,
     },
@@ -38,7 +41,7 @@ export async function validateSessionToken(token: string) {
     await db.session.delete({ where: { id } }).catch(() => {});
     return null;
   }
-  if (session.expiresAt.getTime() - Date.now() < RENEW_THRESHOLD_MS) {
+  if (!session.workerPin && session.expiresAt.getTime() - Date.now() < RENEW_THRESHOLD_MS) {
     session.expiresAt = new Date(Date.now() + SESSION_TTL_MS);
     await db.session.update({ where: { id }, data: { expiresAt: session.expiresAt } });
   }
@@ -68,7 +71,8 @@ export type ResolvedSession = {
   sessionId: string;
   expiresAt: Date;
   userId: string;
-  userEmail: string;
+  userEmail: string | null;
+  workerPin: boolean;
   userName: string;
   userPhone: string | null;
   role: "OWNER" | "OFFICE" | "WORKER";
@@ -91,7 +95,7 @@ export type ResolvedSession = {
 export async function resolveSession(token: string): Promise<ResolvedSession | null> {
   const id = hashToken(token);
   const rows = await db.$queryRaw<ResolvedSession[]>`
-    SELECT s."id" AS "sessionId", s."expiresAt",
+    SELECT s."id" AS "sessionId", s."expiresAt", s."workerPin",
            u."id" AS "userId", u."email" AS "userEmail", u."name" AS "userName", u."phone" AS "userPhone",
            m."role"::text AS "role",
            o."id" AS "orgId", o."name" AS "orgName", o."slug" AS "orgSlug", o."trade"::text AS "orgTrade",
@@ -106,14 +110,14 @@ export async function resolveSession(token: string): Promise<ResolvedSession | n
     WHERE s."id" = ${id}
     LIMIT 1`;
   const row = rows[0];
-  if (!row) return null;
+  if (!row || (row.workerPin && row.role !== "WORKER")) return null;
   const now = Date.now();
   const expiresAt = row.expiresAt;
   if (expiresAt.getTime() <= now) {
     await maintainSession(() => db.session.deleteMany({ where: { id, expiresAt: { lte: new Date(now) } } }));
     return null;
   }
-  if (expiresAt.getTime() - now < RENEW_THRESHOLD_MS) {
+  if (!row.workerPin && expiresAt.getTime() - now < RENEW_THRESHOLD_MS) {
     row.expiresAt = new Date(now + SESSION_TTL_MS);
     await maintainSession(() =>
       db.session.updateMany({ where: { id, expiresAt }, data: { expiresAt: row.expiresAt } }),

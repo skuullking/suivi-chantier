@@ -113,6 +113,7 @@ let provider: MessagingProvider | null = null;
 export function messaging(): MessagingProvider {
   if (provider) return provider;
   const e = env();
+  if (e.WHATSAPP_PROVIDER === "disabled") throw new Error("WhatsApp est désactivé sur cette instance.");
   if (e.WHATSAPP_PROVIDER === "meta" && e.WHATSAPP_ACCESS_TOKEN && e.WHATSAPP_PHONE_NUMBER_ID) {
     provider = new MetaMessagingProvider(
       e.WHATSAPP_ACCESS_TOKEN,

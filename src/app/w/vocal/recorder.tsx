@@ -122,7 +122,7 @@ export function VoiceRecorder({
           aria-label={recording ? "Arrêter et envoyer" : "Commencer l'enregistrement"}
           aria-pressed={recording}
           className={cn(
-            "flex size-44 items-center justify-center rounded-full text-white  transition active:scale-95",
+            "flex size-44 items-center justify-center rounded-full text-white transition active:scale-95",
             recording ? "animate-pulse bg-red-600" : "bg-ink-800",
           )}
         >

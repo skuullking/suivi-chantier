@@ -26,6 +26,9 @@ export default async function SignInPage({
       <CardContent className="grid gap-4">
         <SignInForm next={params.suite} resetDone={params.reinitialise === "1"} />
         <div className="flex flex-col gap-2 text-center text-sm">
+          <Link href="/terrain" className="font-semibold underline">
+            Ouvrier : connexion par PIN
+          </Link>
           <Link href="/mot-de-passe-oublie" className="text-muted-foreground hover:underline">
             Mot de passe oublié ?
           </Link>

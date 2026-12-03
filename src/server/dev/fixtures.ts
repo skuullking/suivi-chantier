@@ -5,7 +5,7 @@ export async function samplePhoto(label: string): Promise<Buffer> {
   const photo = new Jimp({ width: 600, height: 450, color: 0x9cc9f0ff });
   const roof = label.length % 2 === 0 ? 0xb9773aff : 0x8e5834ff;
   photo.scan((x, y) => {
-    const height = (x > 120 && x < 480) ? 105 + Math.abs(x - 300) * 0.65 : 222;
+    const height = x > 120 && x < 480 ? 105 + Math.abs(x - 300) * 0.65 : 222;
     if (y >= 320) photo.setPixelColor(0x8a6d4bff, x, y);
     else if (y >= 218 && x >= 130 && x <= 470) photo.setPixelColor(0xe9e1d4ff, x, y);
     if (x >= 120 && x <= 480 && y >= height && y < height + 10) photo.setPixelColor(roof, x, y);

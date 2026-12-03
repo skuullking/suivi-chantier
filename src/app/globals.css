@@ -181,11 +181,17 @@
     @apply shadow-(--relief-card);
   }
 
-  [data-slot="button"]:is([data-variant="default"], [data-variant="outline"]):not(:disabled, [aria-disabled="true"]) {
+  [data-slot="button"]:is([data-variant="default"], [data-variant="outline"]):not(
+      :disabled,
+      [aria-disabled="true"]
+    ) {
     @apply shadow-(--relief-button);
   }
 
-  [data-slot="button"]:is([data-variant="default"], [data-variant="outline"]):active:not(:disabled, [aria-disabled="true"]) {
+  [data-slot="button"]:is([data-variant="default"], [data-variant="outline"]):active:not(
+      :disabled,
+      [aria-disabled="true"]
+    ) {
     @apply shadow-(--relief-inset);
   }
 

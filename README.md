@@ -34,6 +34,29 @@ Pour un vrai hébergement, configurez le serveur HTTPS et les secrets avant de l
 
 ---
 
+## Pilote terrain sans Meta ni e-mail ouvrier
+
+1. Dans **Équipe → Inviter un ouvrier sans e-mail**, saisissez le nom puis cliquez sur **Créer le lien terrain**.
+2. Transmettez le lien en privé (par exemple par SMS). Le lien n'envoie aucun message lui-même, expire au bout de 7 jours
+   et ne peut activer qu'un navigateur. L'ouvrier l'ouvre sur son téléphone personnel, choisit un PIN à 4 chiffres puis arrive dans **Ma journée**.
+3. Après déconnexion, il utilise **Connexion → Ouvrier : connexion par PIN** sur le même navigateur. Si le PIN est oublié,
+   si le navigateur a été effacé ou si le téléphone change, le patron utilise **Nouveau lien / PIN** dans Équipe.
+   Cette action révoque immédiatement l'ancien lien, l'ancien navigateur et les sessions serveur de ce membre.
+
+Le PIN est haché avec un secret propre au navigateur et ses tentatives sont limitées. Les sessions terrain expirent
+au plus tard au bout de 90 jours. La première activation et toute reconnexion exigent Internet. Les pages et envois
+déjà préparés peuvent rester disponibles hors ligne pendant une session : utilisez un téléphone personnel protégé
+par un verrou d'écran, pas une tablette partagée. Une révocation à distance ne peut pas effacer un cache déjà présent
+sur un appareil hors ligne.
+
+Sur un serveur pilote, dans `.env.production`, utilisez `WHATSAPP_PROVIDER=disabled`,
+`ENABLE_DEV_TOOLS=false`, `SEED_DEMO=false` et, après création du compte patron, `SIGN_UP_ENABLED=false`.
+Configurez `APP_URL` avec l'adresse HTTPS réelle avant de créer les invitations : les liens utilisent cette adresse.
+Les simulateurs restent disponibles dans une instance locale de démonstration configurée en mode `mock`.
+Les autres services (mail, OCR, transcription, IA, paiement) se configurent séparément : désactiver WhatsApp ne les active pas.
+
+---
+
 ## Sommaire
 
 1. [Démarrage rapide sans Docker](#1-démarrage-rapide-sans-docker)

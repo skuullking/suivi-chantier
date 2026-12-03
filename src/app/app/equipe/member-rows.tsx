@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { ConfirmButton } from "@/components/app/confirm-button";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { WorkerResetButton } from "./worker-invite-form";
 import type { ActionState } from "@/lib/action-state";
 import { ROLE_LABELS } from "@/lib/labels";
 import {
@@ -25,10 +26,12 @@ export function notify(result: ActionState) {
 export function MemberRow(props: {
   membershipId: string;
   name: string;
-  email: string;
+  email: string | null;
+  workerAccess: "active" | "pending" | "expired" | null;
   phone: string | null;
   role: Role;
   whatsapp: string | null;
+  whatsappEnabled: boolean;
   lastLogin: string | null;
   isSelf: boolean;
 }) {
@@ -40,16 +43,23 @@ export function MemberRow(props: {
           {props.name} {props.isSelf ? <Badge variant="outline">Vous</Badge> : null}
         </p>
         <p className="text-muted-foreground truncate text-sm">
-          {props.email}
+          {props.email ??
+            (props.workerAccess === "active"
+              ? "PIN activé"
+              : props.workerAccess === "pending"
+                ? "Lien terrain en attente"
+                : "Lien terrain expiré")}
           {props.phone ? ` · ${props.phone}` : ""}
         </p>
         <p className="text-muted-foreground text-xs">
-          <WhatsAppLink
-            membershipId={props.membershipId}
-            name={props.name}
-            current={props.whatsapp}
-            phone={props.phone}
-          />
+          {!props.whatsappEnabled || props.workerAccess ? null : (
+            <WhatsAppLink
+              membershipId={props.membershipId}
+              name={props.name}
+              current={props.whatsapp}
+              phone={props.phone}
+            />
+          )}
           {props.lastLogin ? ` · dernière connexion le ${props.lastLogin}` : ""}
         </p>
       </div>
@@ -61,7 +71,7 @@ export function MemberRow(props: {
           id={`role-${props.membershipId}`}
           className="h-9 rounded-lg border bg-white px-2 text-sm"
           defaultValue={props.role}
-          disabled={pending || props.isSelf}
+          disabled={pending || props.isSelf || Boolean(props.workerAccess)}
           onChange={(e) => {
             const role = e.target.value;
             startTransition(async () => notify(await changeRoleAction(props.membershipId, role)));
@@ -73,6 +83,7 @@ export function MemberRow(props: {
             </option>
           ))}
         </select>
+        {props.workerAccess ? <WorkerResetButton membershipId={props.membershipId} /> : null}
         {!props.isSelf ? (
           <ConfirmButton
             title={`Retirer ${props.name} de l'équipe ?`}
