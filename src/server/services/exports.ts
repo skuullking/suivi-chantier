@@ -135,7 +135,7 @@ export async function documentsCsv(ctx: ServiceContext, filters: DocumentFilters
   );
 }
 
-type ZipEntry = { name: string; key?: string; content?: string | Buffer };
+type ZipEntry = { name: string; key?: string; content?: string | Buffer; stream?: Readable };
 
 /** Streams a ZIP archive built from storage objects (never loads all files in memory). */
 export function zipStream(entries: ZipEntry[]): Readable {
@@ -152,6 +152,8 @@ export function zipStream(entries: ZipEntry[]): Readable {
       for (const entry of entries) {
         if (entry.content !== undefined) {
           archive.append(entry.content, { name: unique(entry.name) });
+        } else if (entry.stream) {
+          archive.append(entry.stream, { name: unique(entry.name) });
         } else if (entry.key) {
           const object = await storage()
             .getStream(entry.key)

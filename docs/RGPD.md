@@ -84,3 +84,9 @@ mesure d'audience ni de publicité : aucun bandeau de consentement n'est requis.
 Procédure : [contact sécurité], évaluation sous 24 h, notification à la CNIL sous 72 h si risque, information des
 entreprises clientes (responsables de traitement) sans délai injustifié. Le journal d'audit et les journaux
 applicatifs (pino, JSON) aident à l'analyse.
+
+## Devis et preuve d'acceptation
+
+- L'export d'entreprise inclut les devis et leurs révisions, les PDF émis et les traces d'acceptation (nom saisi, horodatage, empreinte du PDF, texte accepté et, si relevée, adresse IP). L'export d'une fiche client est limité à ses devis et omet l'adresse IP de signature. Aucun export ne contient de jeton ou d'empreinte de jeton de partage.
+- L'anonymisation de la fiche révoque les liens publics des devis. Les versions émises et leurs preuves existantes restent dans l'espace authentifié : une pièce signée ne doit pas être réécrite silencieusement. La suppression complète de la fiche supprime également ses devis et preuves en base. Vérifier les obligations de conservation avant une suppression irréversible.
+- La rétention des devis émis et des preuves doit être définie par l'entreprise selon son traitement et ses obligations. La purge optionnelle des médias et documents ne les efface pas automatiquement.
