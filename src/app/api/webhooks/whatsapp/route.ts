@@ -10,6 +10,7 @@ export const dynamic = "force-dynamic";
 
 /** Meta subscription check: echoes `hub.challenge` when the verify token matches. */
 export async function GET(request: Request) {
+  if (env().WHATSAPP_PROVIDER === "disabled") return new Response(null, { status: 404 });
   const params = new URL(request.url).searchParams;
   if (
     params.get("hub.mode") === "subscribe" &&
@@ -25,6 +26,7 @@ export async function GET(request: Request) {
 
 /** Incoming messages: signature (X-Hub-Signature-256), rate limit, idempotent storage, async processing. */
 export async function POST(request: Request) {
+  if (env().WHATSAPP_PROVIDER === "disabled") return new Response(null, { status: 404 });
   const limit = await consumeRateLimit(`webhook:whatsapp:${clientIpFromHeaders(request.headers)}`, 600, 60);
   if (!limit.allowed) return new Response("Too many requests", { status: 429 });
   const raw = await request.text();

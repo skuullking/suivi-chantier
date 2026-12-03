@@ -4,9 +4,10 @@
  * - API and uploads are never cached : the offline queue lives in IndexedDB (page side).
  * - Background Sync / push notifications.
  */
-const VERSION = "v1";
+const VERSION = "v2";
 const SHELL_CACHE = `cl-shell-${VERSION}`;
 const PAGES_CACHE = `cl-pages-${VERSION}`;
+let pageCacheEpoch = 0;
 const STATIC_CACHE = `cl-static-${VERSION}`;
 const OFFLINE_URL = "/hors-ligne";
 const PRECACHE = [OFFLINE_URL, "/manifest.webmanifest", "/icons/icon-192.png", "/icons/icon-512.png"];
@@ -35,18 +36,21 @@ function isWorkerPage(url) {
   return url.pathname === "/w" || url.pathname.startsWith("/w/");
 }
 
-async function cachePage(request, response) {
+async function cachePage(request, response, epoch) {
   if (!response || !response.ok || response.redirected) return;
   const type = response.headers.get("content-type") || "";
   if (!type.includes("text/html")) return;
   const cache = await caches.open(PAGES_CACHE);
+  if (epoch !== pageCacheEpoch) return;
   await cache.put(new Request(new URL(request.url).pathname + new URL(request.url).search), response);
 }
 
 async function networkFirstPage(request) {
+  const epoch = pageCacheEpoch;
   try {
     const response = await fetch(request);
-    await cachePage(request, response.clone());
+    if (response.redirected && new URL(response.url).pathname === "/connexion") await clearWorkerPages();
+    await cachePage(request, response.clone(), epoch);
     return response;
   } catch {
     const url = new URL(request.url);
@@ -93,8 +97,18 @@ self.addEventListener("fetch", (event) => {
   }
 });
 
+async function clearWorkerPages() {
+  pageCacheEpoch++;
+  await caches.delete(PAGES_CACHE);
+}
+
 self.addEventListener("message", (event) => {
   const data = event.data || {};
+  if (data.type === "clear-worker-pages") {
+    event.waitUntil(clearWorkerPages().then(() => event.ports[0]?.postMessage(true)));
+    return;
+  }
+  const epoch = pageCacheEpoch;
   if (data.type === "cache-urls" && Array.isArray(data.urls)) {
     event.waitUntil(
       Promise.all(
@@ -102,7 +116,7 @@ self.addEventListener("message", (event) => {
           .filter((u) => typeof u === "string" && u.startsWith("/w"))
           .map((u) =>
             fetch(u, { credentials: "same-origin" })
-              .then((res) => cachePage(new Request(u), res))
+              .then((res) => cachePage(new Request(u), res, epoch))
               .catch(() => {}),
           ),
       ),

@@ -12,7 +12,7 @@ export async function GET() {
     // Check access to the account tables, not only whether PostgreSQL accepts a connection.
     await db.$queryRaw`
       SELECT 1
-      FROM "User", "Organization", "Membership", "Session", "RateLimit"
+      FROM "User", "Organization", "Membership", "Session", "RateLimit", "WorkerAccess"
       LIMIT 0
     `;
     checks.database = "ok";

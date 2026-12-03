@@ -61,10 +61,12 @@ export async function startCheckout(ctx: ServiceContext, plan: Plan) {
     db.organization.findUniqueOrThrow({ where: { id: ctx.organizationId }, include: { subscription: true } }),
     db.user.findUniqueOrThrow({ where: { id: ctx.userId }, select: { email: true } }),
   ]);
+  const email = org.email ?? user.email;
+  if (!email) throw new AppError("Une adresse e-mail est nécessaire pour l’abonnement.");
   return billing().checkoutUrl({
     organizationId: org.id,
     plan,
-    email: org.email ?? user.email,
+    email,
     customerId: org.subscription?.externalCustomerId ?? null,
   });
 }

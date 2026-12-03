@@ -90,12 +90,21 @@ export async function signInAction(_prev: ActionState, formData: FormData): Prom
   redirect(destination);
 }
 
-export async function signOutAction() {
+async function clearSession() {
   const cookieStore = await cookies();
   const token = cookieStore.get(SESSION_COOKIE)?.value;
   if (token) await invalidateSessionToken(token);
   cookieStore.delete(SESSION_COOKIE);
+}
+
+export async function signOutAction() {
+  await clearSession();
   redirect("/connexion");
+}
+
+export async function signOutWorkerAction() {
+  await clearSession();
+  redirect("/terrain");
 }
 
 export async function forgotPasswordAction(_prev: ActionState, formData: FormData): Promise<ActionState> {

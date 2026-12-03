@@ -19,6 +19,7 @@ export async function listTeam(ctx: ServiceContext) {
     db.membership.findMany({
       where: { organizationId: ctx.organizationId },
       include: {
+        workerAccess: { select: { deviceHash: true, invitationUntil: true } },
         user: {
           select: {
             id: true,
@@ -142,8 +143,12 @@ export async function changeMemberRole(ctx: ServiceContext, membershipId: string
   assertCan(ctx.actor, "members.manage", { organizationId: ctx.organizationId });
   const membership = await db.membership.findFirst({
     where: { id: membershipId, organizationId: ctx.organizationId },
+    include: { workerAccess: { select: { membershipId: true } } },
   });
   if (!membership) throw new NotFoundError("Membre introuvable.");
+  if (membership.workerAccess && role !== "WORKER") {
+    throw new AppError("Un accès terrain par PIN ne peut pas devenir un compte bureau.");
+  }
   if (membership.role === "OWNER" && role !== "OWNER" && (await ownerCount(ctx.organizationId)) <= 1) {
     throw new AppError("L'entreprise doit garder au moins un patron.", "LAST_OWNER");
   }

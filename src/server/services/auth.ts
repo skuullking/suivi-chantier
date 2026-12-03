@@ -30,7 +30,7 @@ export async function authenticate(email: string, password: string) {
 /** Always resolves (no user enumeration). Sends a reset link when the account exists. */
 export async function requestPasswordReset(email: string, ip?: string | null) {
   const user = await db.user.findUnique({ where: { email: email.trim().toLowerCase() } });
-  if (!user) return;
+  if (!user?.email) return;
   const token = generateToken();
   await db.passwordResetToken.create({
     data: { userId: user.id, tokenHash: hashToken(token), expiresAt: new Date(Date.now() + RESET_TTL_MS) },

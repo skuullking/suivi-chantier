@@ -87,7 +87,7 @@ export async function deliverPendingNotifications(limit = 200) {
     if (claimed.count === 0) continue;
     const url = appUrl(n.link ?? "/app");
     try {
-      if (EMAIL_TYPES.has(n.type) && !n.readAt) {
+      if (EMAIL_TYPES.has(n.type) && !n.readAt && n.user.email) {
         const email = renderEmail({
           title: n.title,
           paragraphs: [`Bonjour ${n.user.name.split(" ")[0]},`, ...(n.body ? [n.body] : [])],

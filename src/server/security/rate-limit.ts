@@ -15,8 +15,9 @@ export async function consumeRateLimit(
   key: string,
   limit: number,
   windowSeconds: number,
+  { fixed = false }: { fixed?: boolean } = {},
 ): Promise<RateLimitResult> {
-  const effectiveLimit = Math.ceil(limit * multiplier());
+  const effectiveLimit = fixed ? limit : Math.ceil(limit * multiplier());
   const rows = await db.$queryRaw<{ count: number; expiresAt: Date }[]>`
     INSERT INTO "RateLimit" ("key", "count", "windowStart", "expiresAt")
     VALUES (${key}, 1, now(), now() + make_interval(secs => ${windowSeconds}::int))

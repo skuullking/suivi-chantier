@@ -43,7 +43,7 @@ const envSchema = z.object({
   INBOUND_MAIL_DOMAIN: z.string().default("docs.chantierlink.local"),
   INBOUND_MAIL_SECRET: z.string().default("dev-inbound-secret"),
 
-  WHATSAPP_PROVIDER: z.enum(["mock", "meta"]).default("mock"),
+  WHATSAPP_PROVIDER: z.enum(["disabled", "mock", "meta"]).default("mock"),
   WHATSAPP_VERIFY_TOKEN: z.string().default("dev-verify-token"),
   WHATSAPP_APP_SECRET: z.string().default("dev-whatsapp-app-secret"),
   WHATSAPP_ACCESS_TOKEN: z.string().optional(),

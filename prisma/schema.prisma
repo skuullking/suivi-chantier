@@ -206,7 +206,7 @@ model Organization {
 
 model User {
   id           String    @id @default(cuid())
-  email        String    @unique
+  email        String?   @unique
   name         String
   phone        String?
   passwordHash String
@@ -238,6 +238,7 @@ model Session {
   createdAt      DateTime     @default(now())
   ip             String?
   userAgent      String?
+  workerPin      Boolean      @default(false)
   user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
   organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
@@ -254,8 +255,20 @@ model Membership {
   user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
   organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
+  workerAccess WorkerAccess?
+
   @@unique([userId, organizationId])
   @@index([organizationId])
+}
+
+/// One single-use activation link and one enrolled browser per terrain-only membership.
+model WorkerAccess {
+  membershipId    String     @id
+  invitationHash  String?    @unique
+  invitationUntil DateTime?
+  deviceHash      String?    @unique
+  pinHash         String?
+  membership      Membership @relation(fields: [membershipId], references: [id], onDelete: Cascade)
 }
 
 model Invitation {
