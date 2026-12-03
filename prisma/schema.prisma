@@ -202,6 +202,8 @@ model Organization {
   siteEvents       SiteEvent[]
   messageLogs      MessageLog[]
   siteMembers      SiteMember[]
+  quotes           Quote[]
+  quoteCounters    QuoteCounter[]
 }
 
 model User {
@@ -328,6 +330,7 @@ model Client {
   documents        Document[]
   whatsappContacts WhatsAppContact[]
   inboxProposals   InboxItem[]       @relation("InboxProposedClient")
+  quotes           Quote[]
 
   @@index([organizationId])
   @@index([organizationId, archivedAt])
@@ -373,6 +376,7 @@ model Site {
   events         SiteEvent[]
   inboxProposals InboxItem[]        @relation("InboxProposedSite")
   members        SiteMember[]
+  quotes         Quote[]
 
   @@unique([organizationId, code])
   @@index([organizationId])
@@ -817,4 +821,80 @@ model RateLimit {
   expiresAt   DateTime
 
   @@index([expiresAt])
+}
+
+// ───────────────────────────── Quotes ─────────────────────────────
+
+enum QuoteStatus {
+  DRAFT
+  SENT
+  SIGNED
+  REFUSED
+  EXPIRED
+}
+
+model Quote {
+  id             String          @id @default(cuid())
+  organizationId String
+  clientId       String
+  siteId         String?
+  number         String?
+  status         QuoteStatus     @default(DRAFT)
+  currentVersion Int             @default(1)
+  /// Optimistic concurrency guard; changes on content or lifecycle mutation.
+  lockVersion    Int             @default(1)
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  organization   Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  client         Client          @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  site           Site?           @relation(fields: [siteId], references: [id], onDelete: SetNull)
+  revisions      QuoteRevision[]
+
+  @@unique([organizationId, number])
+  @@index([organizationId, updatedAt, id])
+  @@index([clientId])
+  @@index([siteId])
+}
+
+model QuoteCounter {
+  organizationId String
+  year           Int
+  lastNumber     Int
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@id([organizationId, year])
+}
+
+model QuoteRevision {
+  quoteId        String
+  version        Int
+  /// Schema-versioned ordered lots, lines, and options; frozen when the revision is issued.
+  content        Json
+  /// Issuer/recipient details at issuance, independent of subsequent customer/profile edits.
+  parties        Json?
+  sentAt         DateTime?
+  expiresAt      DateTime?
+  refusedAt      DateTime?
+  /// Exact bytes the recipient is asked to accept; never regenerated upon download.
+  pdf            Bytes?
+  pdfSha256      String?
+  shareTokenHash String?         @unique
+  shareRevokedAt DateTime?
+  quote          Quote           @relation(fields: [quoteId], references: [id], onDelete: Cascade)
+  signature      QuoteSignature?
+
+  @@id([quoteId, version])
+}
+
+model QuoteSignature {
+  quoteId     String
+  version     Int
+  signedAt    DateTime
+  signerName  String
+  signerIp    String?
+  consentText String
+  pdfSha256   String
+  revision    QuoteRevision @relation(fields: [quoteId, version], references: [quoteId, version], onDelete: Cascade)
+
+  @@id([quoteId, version])
 }
