@@ -118,6 +118,12 @@ export function appUrl(path = "") {
 }
 
 /** For tests only. */
+/** Demo billing remains available outside the pilot; no payment actions when the pilot disables billing. */
+export function billingActionsEnabled() {
+  const config = env();
+  return !config.PILOT_MODE || config.BILLING_ENABLED;
+}
+
 export function resetEnvCache() {
   cached = undefined;
 }

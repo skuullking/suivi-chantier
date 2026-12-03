@@ -3,6 +3,7 @@ import type { Plan } from "@/generated/prisma/enums";
 import { billing, type BillingEvent } from "@/server/adapters/billing";
 import type { ServiceContext } from "@/server/auth/context";
 import { db } from "@/server/db";
+import { billingActionsEnabled } from "@/server/env";
 import { AppError } from "@/server/errors";
 import { logger } from "@/server/logger";
 import { assertCan } from "@/server/permissions/can";
@@ -28,7 +29,7 @@ export async function subscriptionOverview(ctx: ServiceContext) {
       : null;
   return {
     enabled: billingEnabled(),
-    provider: billing().name,
+    provider: billingActionsEnabled() ? billing().name : null,
     plan: PLANS[org.plan],
     status: org.subscriptionStatus,
     trialDaysLeft,
@@ -57,6 +58,7 @@ export async function assertSubscriptionUsable(organizationId: string) {
 
 export async function startCheckout(ctx: ServiceContext, plan: Plan) {
   assertCan(ctx.actor, "billing.manage", { organizationId: ctx.organizationId });
+  if (!billingActionsEnabled()) throw new AppError("La facturation est désactivée sur ce pilote.");
   const [org, user] = await Promise.all([
     db.organization.findUniqueOrThrow({ where: { id: ctx.organizationId }, include: { subscription: true } }),
     db.user.findUniqueOrThrow({ where: { id: ctx.userId }, select: { email: true } }),
@@ -73,6 +75,7 @@ export async function startCheckout(ctx: ServiceContext, plan: Plan) {
 
 export async function openBillingPortal(ctx: ServiceContext) {
   assertCan(ctx.actor, "billing.manage", { organizationId: ctx.organizationId });
+  if (!billingActionsEnabled()) throw new AppError("La facturation est désactivée sur ce pilote.");
   const sub = await db.subscription.findUnique({ where: { organizationId: ctx.organizationId } });
   return billing().portalUrl({
     organizationId: ctx.organizationId,
@@ -132,6 +135,7 @@ async function setPlan(
 /** Simulated payment (BILLING_PROVIDER=mock). */
 export async function mockSubscribe(ctx: ServiceContext, plan: Plan) {
   assertCan(ctx.actor, "billing.manage", { organizationId: ctx.organizationId });
+  if (!billingActionsEnabled()) throw new AppError("La facturation est désactivée sur ce pilote.");
   if (billing().name !== "mock") throw new AppError("Paiement simulé indisponible.");
   await setPlan(ctx.organizationId, {
     plan,
@@ -143,6 +147,7 @@ export async function mockSubscribe(ctx: ServiceContext, plan: Plan) {
 
 export async function mockCancel(ctx: ServiceContext) {
   assertCan(ctx.actor, "billing.manage", { organizationId: ctx.organizationId });
+  if (!billingActionsEnabled()) throw new AppError("La facturation est désactivée sur ce pilote.");
   if (billing().name !== "mock") throw new AppError("Résiliation simulée indisponible.");
   await setPlan(ctx.organizationId, { status: "CANCELED", provider: "mock" });
 }

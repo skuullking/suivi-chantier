@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
 import { parseEnv } from "node:util";
-import { env, resetEnvCache } from "@/server/env";
+import { billingActionsEnabled, env, resetEnvCache } from "@/server/env";
 
 const demo = parseEnv(readFileSync(new URL("../../docker/app.env", import.meta.url), "utf8"));
 const pilot = {
@@ -46,6 +46,7 @@ describe("configuration du pilote Docker", () => {
     setConfiguration({ ...demo, PILOT_MODE: "false" });
     expect(env().ENABLE_DEV_TOOLS).toBe(true);
     expect(env().LLM_PROVIDER).toBe("mock");
+    expect(billingActionsEnabled()).toBe(true);
   });
 
   it("refuse les valeurs Docker de démonstration sans imprimer les secrets", () => {
@@ -75,6 +76,7 @@ describe("configuration du pilote Docker", () => {
   it("accepte explicitement un pilote sans Meta et sans facturation", () => {
     setConfiguration(pilot);
     expect(env()).toMatchObject({ PILOT_MODE: true, WHATSAPP_PROVIDER: "disabled", BILLING_ENABLED: false });
+    expect(billingActionsEnabled()).toBe(false);
   });
 
   it.each([
